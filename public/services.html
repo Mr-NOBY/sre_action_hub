@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Services · SRE Alert Hub</title>
+    <meta
+      name="description"
+      content="Current status of every service, with mean time to acknowledge and resolve."
+    />
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/icons.css" />
+  </head>
+  <body data-page="services">
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header class="app-header">
+      <div class="app-header__inner">
+        <a class="brand" href="index.html">
+          <span class="brand__mark" aria-hidden="true"
+            ><span class="icon icon--activity"></span
+          ></span>
+          SRE Alert Hub
+        </a>
+        <nav class="app-nav" aria-label="Main">
+          <ul role="list">
+            <li>
+              <a href="index.html"
+                ><span class="icon icon--list" aria-hidden="true"></span>Incidents</a
+              >
+            </li>
+            <li>
+              <a href="services.html" aria-current="page"
+                ><span class="icon icon--server" aria-hidden="true"></span>Services</a
+              >
+            </li>
+            <li>
+              <a href="report.html"
+                ><span class="icon icon--plus" aria-hidden="true"></span>Report</a
+              >
+            </li>
+          </ul>
+        </nav>
+        <div class="user-menu" data-region="user-menu">
+          <p class="user-menu__who">
+            <span class="user-menu__name">Omar Hassan</span>
+            <span class="user-menu__role">Responder · Payments</span>
+          </p>
+          <button type="button" class="btn btn--ghost btn--sm" data-action="sign-out">
+            <span class="icon icon--log-out" aria-hidden="true"></span>Sign out
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="page" tabindex="-1">
+      <div class="page-header">
+        <div>
+          <h1>Services</h1>
+          <p class="page-header__lede">
+            Status comes from each service's open incidents. Response times are averages over all of
+            its incidents.
+          </p>
+        </div>
+      </div>
+
+      <section aria-labelledby="summary-heading">
+        <h2 id="summary-heading" class="visually-hidden">Summary</h2>
+        <ul class="stats" role="list" data-region="stats">
+          <li class="stat">
+            <span class="stat__value">4</span><span class="stat__label">Operational</span>
+          </li>
+          <li class="stat">
+            <span class="stat__value">2</span><span class="stat__label">Degraded</span>
+          </li>
+          <li class="stat">
+            <span class="stat__value">1</span><span class="stat__label">Partial outage</span>
+          </li>
+          <li class="stat stat--alert">
+            <span class="stat__value">1</span><span class="stat__label">Major outage</span>
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="catalogue-heading">
+        <h2 id="catalogue-heading" class="visually-hidden">Service catalogue</h2>
+        <ul class="service-grid" role="list" data-region="service-grid">
+          <li class="panel service-card">
+            <div class="service-card__header">
+              <div>
+                <h3>Login Service</h3>
+                <p class="service-card__team">Identity team</p>
+              </div>
+              <span class="badge badge--major-outage"
+                ><span class="icon icon--octagon-alert" aria-hidden="true"></span>Major outage</span
+              >
+            </div>
+            <dl class="meta-list">
+              <dt>Open incidents</dt>
+              <dd><a href="index.html?service=login-service&amp;status=open">1 open</a></dd>
+              <dt>MTTA</dt>
+              <dd>9m</dd>
+              <dt>MTTR</dt>
+              <dd>1h 40m</dd>
+            </dl>
+          </li>
+
+          <li class="panel service-card">
+            <div class="service-card__header">
+              <div>
+                <h3>Payments API</h3>
+                <p class="service-card__team">Payments team</p>
+              </div>
+              <span class="badge badge--partial-outage"
+                ><span class="icon icon--triangle-alert" aria-hidden="true"></span>Partial
+                outage</span
+              >
+            </div>
+            <dl class="meta-list">
+              <dt>Open incidents</dt>
+              <dd><a href="index.html?service=payments-api&amp;status=open">1 open</a></dd>
+              <dt>MTTA</dt>
+              <dd>6m</dd>
+              <dt>MTTR</dt>
+              <dd>2h 15m</dd>
+            </dl>
+          </li>
+
+          <li class="panel service-card">
+            <div class="service-card__header">
+              <div>
+                <h3>Search API</h3>
+                <p class="service-card__team">Platform team</p>
+              </div>
+              <span class="badge badge--degraded"
+                ><span class="icon icon--circle-alert" aria-hidden="true"></span>Degraded</span
+              >
+            </div>
+            <dl class="meta-list">
+              <dt>Open incidents</dt>
+              <dd><a href="index.html?service=search-api&amp;status=open">1 open</a></dd>
+              <dt>MTTA</dt>
+              <dd>14m</dd>
+              <dt>MTTR</dt>
+              <dd>3h 50m</dd>
+            </dl>
+          </li>
+
+          <li class="panel service-card">
+            <div class="service-card__header">
+              <div>
+                <h3>Notifications Worker</h3>
+                <p class="service-card__team">Platform team</p>
+              </div>
+              <span class="badge badge--degraded"
+                ><span class="icon icon--circle-alert" aria-hidden="true"></span>Degraded</span
+              >
+            </div>
+            <dl class="meta-list">
+              <dt>Open incidents</dt>
+              <dd><a href="index.html?service=notifications-worker&amp;status=open">1 open</a></dd>
+              <dt>MTTA</dt>
+              <dd>—</dd>
+              <dt>MTTR</dt>
+              <dd>—</dd>
+            </dl>
+          </li>
+
+          <li class="panel service-card">
+            <div class="service-card__header">
+              <div>
+                <h3>Checkout Web</h3>
+                <p class="service-card__team">Payments team</p>
+              </div>
+              <span class="badge badge--operational"
+                ><span class="icon icon--circle-check" aria-hidden="true"></span>Operational</span
+              >
+            </div>
+            <dl class="meta-list">
+              <dt>Open incidents</dt>
+              <dd>None</dd>
+              <dt>MTTA</dt>
+              <dd>4m</dd>
+              <dt>MTTR</dt>
+              <dd>2h 5m</dd>
+            </dl>
+          </li>
+
+          <li class="panel service-card">
+            <div class="service-card__header">
+              <div>
+                <h3>User Profile API</h3>
+                <p class="service-card__team">Identity team</p>
+              </div>
+              <span class="badge badge--operational"
+                ><span class="icon icon--circle-check" aria-hidden="true"></span>Operational</span
+              >
+            </div>
+            <dl class="meta-list">
+              <dt>Open incidents</dt>
+              <dd>None</dd>
+              <dt>MTTA</dt>
+              <dd>11m</dd>
+              <dt>MTTR</dt>
+              <dd>55m</dd>
+            </dl>
+          </li>
+
+          <li class="panel service-card">
+            <div class="service-card__header">
+              <div>
+                <h3>Billing Worker</h3>
+                <p class="service-card__team">Payments team</p>
+              </div>
+              <span class="badge badge--operational"
+                ><span class="icon icon--circle-check" aria-hidden="true"></span>Operational</span
+              >
+            </div>
+            <dl class="meta-list">
+              <dt>Open incidents</dt>
+              <dd>None</dd>
+              <dt>MTTA</dt>
+              <dd>—</dd>
+              <dt>MTTR</dt>
+              <dd>—</dd>
+            </dl>
+          </li>
+
+          <li class="panel service-card">
+            <div class="service-card__header">
+              <div>
+                <h3>CDN Edge</h3>
+                <p class="service-card__team">Platform team</p>
+              </div>
+              <span class="badge badge--operational"
+                ><span class="icon icon--circle-check" aria-hidden="true"></span>Operational</span
+              >
+            </div>
+            <dl class="meta-list">
+              <dt>Open incidents</dt>
+              <dd>None</dd>
+              <dt>MTTA</dt>
+              <dd>—</dd>
+              <dt>MTTR</dt>
+              <dd>—</dd>
+            </dl>
+          </li>
+        </ul>
+      </section>
+
+      <section class="panel" aria-labelledby="response-heading">
+        <h2 id="response-heading">Response times</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <caption>
+              Mean time to acknowledge (MTTA) and resolve (MTTR) per service. Longer bars mean
+              slower resolution.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Service</th>
+                <th scope="col" class="num">MTTA</th>
+                <th scope="col" class="num">MTTR</th>
+                <th scope="col" class="bar-cell">
+                  <span class="visually-hidden">MTTR compared</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody data-region="response-table">
+              <tr>
+                <th scope="row">Search API</th>
+                <td class="num">14m</td>
+                <td class="num">3h 50m</td>
+                <td class="bar-cell"><span class="bar" style="--value: 1"></span></td>
+              </tr>
+              <tr>
+                <th scope="row">Payments API</th>
+                <td class="num">6m</td>
+                <td class="num">2h 15m</td>
+                <td class="bar-cell"><span class="bar" style="--value: 0.59"></span></td>
+              </tr>
+              <tr>
+                <th scope="row">Checkout Web</th>
+                <td class="num">4m</td>
+                <td class="num">2h 5m</td>
+                <td class="bar-cell"><span class="bar" style="--value: 0.54"></span></td>
+              </tr>
+              <tr>
+                <th scope="row">Login Service</th>
+                <td class="num">9m</td>
+                <td class="num">1h 40m</td>
+                <td class="bar-cell"><span class="bar" style="--value: 0.43"></span></td>
+              </tr>
+              <tr>
+                <th scope="row">User Profile API</th>
+                <td class="num">11m</td>
+                <td class="num">55m</td>
+                <td class="bar-cell"><span class="bar" style="--value: 0.24"></span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>SRE Alert Hub · CSE362c / CSE5531 project</p>
+    </footer>
+
+    <div class="toast-region" aria-live="polite" data-region="toasts"></div>
+  </body>
+</html>

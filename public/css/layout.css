@@ -1,0 +1,255 @@
+/*
+ * Layout: the app shell and page-level grids. Mobile-first:
+ * base rules target ~375px; wider screens are added with min-width queries.
+ *   40rem (640px)  small tablet
+ *   64rem (1024px) desktop
+ */
+
+/* ---------- App header ---------- */
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.app-header__inner {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'brand user'
+    'nav   nav';
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding: var(--space-2) var(--space-4) 0;
+}
+
+.brand {
+  grid-area: brand;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-target);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-lg);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.brand__mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.875rem;
+  height: 1.875rem;
+  font-size: 1.125rem;
+  color: var(--color-on-primary);
+  background-color: var(--color-primary);
+  border-radius: var(--radius-md);
+}
+
+.app-nav {
+  grid-area: nav;
+  margin-inline: calc(var(--space-4) * -1);
+  border-top: 1px solid var(--color-border);
+}
+
+.app-nav ul {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+
+.app-nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--tap-target);
+  padding-inline: var(--space-3);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-muted);
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+  transition:
+    color var(--duration-fast),
+    border-color var(--duration-fast);
+}
+
+.app-nav a:hover {
+  color: var(--color-text);
+}
+
+.app-nav a[aria-current='page'] {
+  color: var(--color-text);
+  border-bottom-color: var(--color-primary);
+}
+
+.user-menu {
+  grid-area: user;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.user-menu__who {
+  display: flex;
+  flex-direction: column;
+  line-height: var(--leading-tight);
+  text-align: right;
+}
+
+.user-menu__name {
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-sm);
+}
+
+.user-menu__role {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 39.99rem) {
+  /* On narrow screens the name is still announced, just not shown. */
+  .user-menu__who {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 64rem) {
+  .app-header__inner {
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: 'brand nav user';
+    padding-block: 0;
+  }
+
+  .app-nav {
+    margin-inline: var(--space-4) 0;
+    border-top: 0;
+    align-self: stretch;
+  }
+
+  .app-nav ul {
+    grid-auto-columns: auto;
+    justify-content: start;
+    height: 100%;
+  }
+
+  .app-nav a {
+    height: 100%;
+    min-height: 3.5rem;
+  }
+}
+
+/* ---------- Page ---------- */
+
+.page {
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding: var(--space-6) var(--space-4) var(--space-12);
+}
+
+.page:focus {
+  outline: none;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.page-header__lede {
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+  max-width: 60ch;
+}
+
+.stack > * + * {
+  margin-top: var(--space-6);
+}
+
+@media (min-width: 40rem) {
+  .page {
+    padding-inline: var(--space-6);
+  }
+}
+
+@media (min-width: 64rem) {
+  .page {
+    padding-top: var(--space-8);
+  }
+}
+
+/* ---------- Incident detail: main column + side column ---------- */
+
+.detail-layout {
+  display: grid;
+  gap: var(--space-6);
+}
+
+@media (min-width: 64rem) {
+  .detail-layout {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    align-items: start;
+  }
+
+  .detail-layout__side {
+    position: sticky;
+    top: 5rem;
+  }
+}
+
+/* ---------- Report form: comfortable reading width ---------- */
+
+.form-layout {
+  max-width: 44rem;
+}
+
+/* ---------- Sign-in page ---------- */
+
+.auth-layout {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: var(--space-6) var(--space-4);
+}
+
+.auth-layout__card {
+  width: 100%;
+  max-width: 26rem;
+}
+
+.auth-layout__card .callout,
+.auth-layout__card .form {
+  margin-top: var(--space-5);
+}
+
+/* ---------- Footer ---------- */
+
+.app-footer {
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding: var(--space-6) var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  border-top: 1px solid var(--color-border);
+}
+
+@media (min-width: 40rem) {
+  .app-footer {
+    padding-inline: var(--space-6);
+  }
+}

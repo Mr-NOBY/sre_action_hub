@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Report an incident · SRE Alert Hub</title>
+    <meta name="description" content="Report an incident affecting one of our services." />
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/icons.css" />
+  </head>
+  <body data-page="report">
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header class="app-header">
+      <div class="app-header__inner">
+        <a class="brand" href="index.html">
+          <span class="brand__mark" aria-hidden="true"
+            ><span class="icon icon--activity"></span
+          ></span>
+          SRE Alert Hub
+        </a>
+        <nav class="app-nav" aria-label="Main">
+          <ul role="list">
+            <li>
+              <a href="index.html"
+                ><span class="icon icon--list" aria-hidden="true"></span>Incidents</a
+              >
+            </li>
+            <li>
+              <a href="services.html"
+                ><span class="icon icon--server" aria-hidden="true"></span>Services</a
+              >
+            </li>
+            <li>
+              <a href="report.html" aria-current="page"
+                ><span class="icon icon--plus" aria-hidden="true"></span>Report</a
+              >
+            </li>
+          </ul>
+        </nav>
+        <div class="user-menu" data-region="user-menu">
+          <p class="user-menu__who">
+            <span class="user-menu__name">Sara Ali</span>
+            <span class="user-menu__role">Reporter</span>
+          </p>
+          <button type="button" class="btn btn--ghost btn--sm" data-action="sign-out">
+            <span class="icon icon--log-out" aria-hidden="true"></span>Sign out
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="page" tabindex="-1">
+      <div class="form-layout">
+        <div class="page-header">
+          <div>
+            <h1>Report an incident</h1>
+            <p class="page-header__lede">
+              Tell the owning team what is broken. Not sure it's new?
+              <a href="index.html?status=open">Check open incidents first</a>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Filled in and focused by the client when the server returns 400. -->
+        <div
+          class="error-summary"
+          id="error-summary"
+          tabindex="-1"
+          aria-labelledby="error-summary-heading"
+          data-region="error-summary"
+          hidden
+        >
+          <h2 id="error-summary-heading">
+            <span class="icon icon--circle-alert" aria-hidden="true"></span>There is a problem
+          </h2>
+          <ul data-region="error-summary-list"></ul>
+        </div>
+
+        <form class="panel form" id="report-form" method="post" data-form="report">
+          <fieldset>
+            <legend>What is affected?</legend>
+
+            <div class="field" data-field="serviceSlug">
+              <label for="report-service">Service</label>
+              <select
+                class="select"
+                id="report-service"
+                name="serviceSlug"
+                required
+                aria-describedby="report-service-hint"
+              >
+                <option value="">Choose a service</option>
+                <optgroup label="Payments">
+                  <option value="payments-api">Payments API</option>
+                  <option value="checkout-web">Checkout Web</option>
+                  <option value="billing-worker">Billing Worker</option>
+                </optgroup>
+                <optgroup label="Identity">
+                  <option value="login-service">Login Service</option>
+                  <option value="user-profile-api">User Profile API</option>
+                </optgroup>
+                <optgroup label="Platform">
+                  <option value="search-api">Search API</option>
+                  <option value="notifications-worker">Notifications Worker</option>
+                  <option value="cdn-edge">CDN Edge</option>
+                </optgroup>
+              </select>
+              <p id="report-service-hint" class="field__hint">Grouped by the team that owns it.</p>
+            </div>
+
+            <!-- Duplicate check: lists open incidents for the chosen service. -->
+            <div class="callout callout--info" role="status" data-region="duplicate-hint" hidden>
+              <span class="icon icon--info" aria-hidden="true"></span>
+              <div>
+                <p class="callout__title">This service already has open incidents</p>
+                <ul data-region="duplicate-list"></ul>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset data-field="severity">
+            <legend>How severe is it?</legend>
+            <div class="choices choices--2col">
+              <div class="choice">
+                <input type="radio" id="sev-1" name="severity" value="SEV1" required />
+                <label for="sev-1">
+                  <span class="choice__title"
+                    ><span class="badge badge--sev1">SEV1</span>Critical</span
+                  >
+                  <span class="choice__hint">Service down or data at risk for most users.</span>
+                </label>
+              </div>
+              <div class="choice">
+                <input type="radio" id="sev-2" name="severity" value="SEV2" />
+                <label for="sev-2">
+                  <span class="choice__title"
+                    ><span class="badge badge--sev2">SEV2</span>Major</span
+                  >
+                  <span class="choice__hint">A key feature is broken or badly degraded.</span>
+                </label>
+              </div>
+              <div class="choice">
+                <input type="radio" id="sev-3" name="severity" value="SEV3" />
+                <label for="sev-3">
+                  <span class="choice__title"
+                    ><span class="badge badge--sev3">SEV3</span>Minor</span
+                  >
+                  <span class="choice__hint">Partly degraded; a workaround exists.</span>
+                </label>
+              </div>
+              <div class="choice">
+                <input type="radio" id="sev-4" name="severity" value="SEV4" />
+                <label for="sev-4">
+                  <span class="choice__title"><span class="badge badge--sev4">SEV4</span>Low</span>
+                  <span class="choice__hint">Cosmetic, or affects very few users.</span>
+                </label>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>What is happening?</legend>
+
+            <div class="field" data-field="title">
+              <label for="report-title">Title</label>
+              <input
+                class="input"
+                id="report-title"
+                name="title"
+                type="text"
+                required
+                minlength="5"
+                maxlength="120"
+                autocomplete="off"
+                aria-describedby="report-title-hint"
+              />
+              <p id="report-title-hint" class="field__hint">
+                5 to 120 characters, for example "Checkout returns 500 errors".
+              </p>
+            </div>
+
+            <div class="field" data-field="impact">
+              <label for="report-impact">Impact</label>
+              <textarea
+                class="textarea"
+                id="report-impact"
+                name="impact"
+                rows="5"
+                required
+                minlength="20"
+                maxlength="2000"
+                aria-describedby="report-impact-hint"
+              ></textarea>
+              <p id="report-impact-hint" class="field__hint">
+                Who is affected and what do they see? 20 to 2000 characters. SEV1 and SEV2 need at
+                least 50 characters.
+              </p>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>When did it start?</legend>
+            <div class="field" data-field="startedAt">
+              <label for="report-started">Start time</label>
+              <input
+                class="input"
+                id="report-started"
+                name="startedAt"
+                type="datetime-local"
+                required
+                aria-describedby="report-started-hint"
+              />
+              <p id="report-started-hint" class="field__hint">
+                In your local time. It can't be in the future or more than 7 days ago.
+              </p>
+            </div>
+          </fieldset>
+
+          <div class="button-row">
+            <button type="submit" class="btn btn--primary">Report incident</button>
+            <a class="btn btn--ghost" href="index.html">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <p>SRE Alert Hub · CSE362c / CSE5531 project</p>
+    </footer>
+
+    <div class="toast-region" aria-live="polite" data-region="toasts"></div>
+  </body>
+</html>

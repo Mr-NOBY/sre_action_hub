@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign in · SRE Alert Hub</title>
+    <meta name="description" content="Sign in to report and respond to incidents." />
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/icons.css" />
+  </head>
+  <body data-page="login">
+    <main id="main" class="auth-layout">
+      <div class="auth-layout__card stack">
+        <p class="brand">
+          <span class="brand__mark" aria-hidden="true"
+            ><span class="icon icon--activity"></span
+          ></span>
+          SRE Alert Hub
+        </p>
+
+        <div class="panel">
+          <h1>Sign in</h1>
+          <p class="page-header__lede">Report incidents and respond to the ones your team owns.</p>
+
+          <!-- Shown by the client after a failed sign-in (401) or too many attempts (429). -->
+          <div class="callout callout--danger" role="alert" data-region="login-error" hidden>
+            <span class="icon icon--circle-alert" aria-hidden="true"></span>
+            <p data-region="login-error-text"></p>
+          </div>
+
+          <form class="form" method="post" data-form="login">
+            <div class="field">
+              <label for="login-username">Username</label>
+              <input
+                class="input"
+                id="login-username"
+                name="username"
+                type="text"
+                autocomplete="username"
+                autocapitalize="none"
+                spellcheck="false"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="login-password">Password</label>
+              <input
+                class="input"
+                id="login-password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                required
+              />
+            </div>
+            <button type="submit" class="btn btn--primary btn--block">Sign in</button>
+          </form>
+        </div>
+
+        <details class="panel disclosure">
+          <summary>Demo accounts</summary>
+          <p class="field__hint">
+            Every seeded account uses the <code>SEED_PASSWORD</code> from your
+            <code>.env</code> file.
+          </p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <caption class="visually-hidden">
+                Seeded demo accounts
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Username</th>
+                  <th scope="col">Role</th>
+                  <th scope="col">Team</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>sara</code></td>
+                  <td>Reporter</td>
+                  <td>—</td>
+                </tr>
+                <tr>
+                  <td><code>omar</code></td>
+                  <td>Responder</td>
+                  <td>Payments</td>
+                </tr>
+                <tr>
+                  <td><code>nour</code></td>
+                  <td>Responder</td>
+                  <td>Identity</td>
+                </tr>
+                <tr>
+                  <td><code>karim</code></td>
+                  <td>Responder</td>
+                  <td>Platform</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </main>
+  </body>
+</html>

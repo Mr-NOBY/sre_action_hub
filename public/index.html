@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Incidents · SRE Alert Hub</title>
+    <meta
+      name="description"
+      content="Search and filter reported incidents to check whether a problem is already known."
+    />
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/icons.css" />
+  </head>
+  <body data-page="incidents">
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header class="app-header">
+      <div class="app-header__inner">
+        <a class="brand" href="index.html">
+          <span class="brand__mark" aria-hidden="true"
+            ><span class="icon icon--activity"></span
+          ></span>
+          SRE Alert Hub
+        </a>
+        <nav class="app-nav" aria-label="Main">
+          <ul role="list">
+            <li>
+              <a href="index.html" aria-current="page"
+                ><span class="icon icon--list" aria-hidden="true"></span>Incidents</a
+              >
+            </li>
+            <li>
+              <a href="services.html"
+                ><span class="icon icon--server" aria-hidden="true"></span>Services</a
+              >
+            </li>
+            <li>
+              <a href="report.html"
+                ><span class="icon icon--plus" aria-hidden="true"></span>Report</a
+              >
+            </li>
+          </ul>
+        </nav>
+        <div class="user-menu" data-region="user-menu">
+          <p class="user-menu__who">
+            <span class="user-menu__name">Omar Hassan</span>
+            <span class="user-menu__role">Responder · Payments</span>
+          </p>
+          <button type="button" class="btn btn--ghost btn--sm" data-action="sign-out">
+            <span class="icon icon--log-out" aria-hidden="true"></span>Sign out
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="page" tabindex="-1">
+      <div class="page-header">
+        <div>
+          <h1>Incidents</h1>
+          <p class="page-header__lede">
+            Check whether a problem is already known before you report it.
+          </p>
+        </div>
+        <a class="btn btn--primary" href="report.html">
+          <span class="icon icon--plus" aria-hidden="true"></span>Report an incident
+        </a>
+      </div>
+
+      <section aria-labelledby="summary-heading">
+        <h2 id="summary-heading" class="visually-hidden">Summary</h2>
+        <ul class="stats" role="list" data-region="stats">
+          <li class="stat">
+            <span class="stat__value">4</span><span class="stat__label">Open incidents</span>
+          </li>
+          <li class="stat stat--alert">
+            <span class="stat__value">1</span><span class="stat__label">Open SEV1</span>
+          </li>
+          <li class="stat">
+            <span class="stat__value">2</span><span class="stat__label">Not yet acknowledged</span>
+          </li>
+          <li class="stat">
+            <span class="stat__value">1</span
+            ><span class="stat__label">Resolved in last 7 days</span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="panel filters" aria-labelledby="filters-heading">
+        <h2 id="filters-heading" class="visually-hidden">Filter incidents</h2>
+        <!-- Without JavaScript this is a plain GET form, so filters land in the URL. -->
+        <form
+          class="filters__form"
+          role="search"
+          aria-labelledby="filters-heading"
+          action="index.html"
+          method="get"
+          data-form="filters"
+        >
+          <div class="field filters__search">
+            <label for="filter-q">Search</label>
+            <div class="input-with-icon">
+              <span class="icon icon--search" aria-hidden="true"></span>
+              <input
+                class="input"
+                id="filter-q"
+                name="q"
+                type="search"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="e.g. timeout"
+                aria-describedby="filter-q-hint"
+              />
+            </div>
+            <p id="filter-q-hint" class="visually-hidden">Searches incident titles and impact.</p>
+          </div>
+
+          <div class="field">
+            <label for="filter-service">Service</label>
+            <select class="select" id="filter-service" name="service">
+              <option value="">All services</option>
+              <optgroup label="Payments">
+                <option value="payments-api">Payments API</option>
+                <option value="checkout-web">Checkout Web</option>
+                <option value="billing-worker">Billing Worker</option>
+              </optgroup>
+              <optgroup label="Identity">
+                <option value="login-service">Login Service</option>
+                <option value="user-profile-api">User Profile API</option>
+              </optgroup>
+              <optgroup label="Platform">
+                <option value="search-api">Search API</option>
+                <option value="notifications-worker">Notifications Worker</option>
+                <option value="cdn-edge">CDN Edge</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="filter-severity">Severity</label>
+            <select class="select" id="filter-severity" name="severity">
+              <option value="">All severities</option>
+              <option value="SEV1">SEV1 · Critical</option>
+              <option value="SEV2">SEV2 · Major</option>
+              <option value="SEV3">SEV3 · Minor</option>
+              <option value="SEV4">SEV4 · Low</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="filter-status">Status</label>
+            <select class="select" id="filter-status" name="status">
+              <option value="">All statuses</option>
+              <option value="open">Open (not resolved)</option>
+              <option value="Triggered">Triggered</option>
+              <option value="Acknowledged">Acknowledged</option>
+              <option value="Mitigated">Mitigated</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="filter-from">Started from</label>
+            <input class="input" id="filter-from" name="from" type="date" />
+          </div>
+
+          <div class="field">
+            <label for="filter-to">Started until</label>
+            <input class="input" id="filter-to" name="to" type="date" />
+          </div>
+
+          <div class="field">
+            <label for="filter-sort">Sort by</label>
+            <select class="select" id="filter-sort" name="sort">
+              <option value="newest">Newest first</option>
+              <option value="severity">Most severe first</option>
+              <option value="oldest">Oldest first</option>
+            </select>
+          </div>
+
+          <div class="filters__actions">
+            <button type="submit" class="btn btn--secondary">Apply filters</button>
+            <a class="btn btn--ghost" href="index.html" data-action="clear-filters">Clear</a>
+          </div>
+        </form>
+      </section>
+
+      <section class="results" aria-labelledby="results-heading">
+        <div class="results__header">
+          <h2 id="results-heading">Results</h2>
+          <p class="results__count" role="status" data-region="result-count">Showing 5 incidents</p>
+        </div>
+
+        <ol class="incident-list" role="list" data-region="incident-list">
+          <li class="incident-card incident-card--sev1">
+            <div class="incident-card__main">
+              <p class="incident-card__id">
+                <span class="incident-card__number">INC-0041</span> · Login Service
+              </p>
+              <h3 class="incident-card__title">
+                <a href="incident.html?id=41">Login page returns 502 for all users</a>
+              </h3>
+            </div>
+            <div class="incident-card__badges badge-row">
+              <span class="badge badge--sev1">SEV1</span>
+              <span class="badge badge--triggered"
+                ><span class="icon icon--octagon-alert" aria-hidden="true"></span>Triggered</span
+              >
+            </div>
+            <div class="incident-card__meta">
+              <span
+                ><span class="icon icon--clock" aria-hidden="true"></span>Open for
+                <time datetime="PT18M">18m</time></span
+              >
+              <span>Reported by Sara Ali</span>
+            </div>
+          </li>
+
+          <li class="incident-card incident-card--sev2">
+            <div class="incident-card__main">
+              <p class="incident-card__id">
+                <span class="incident-card__number">INC-0042</span> · Payments API
+              </p>
+              <h3 class="incident-card__title">
+                <a href="incident.html?id=42">Payments API timeouts on card authorisation</a>
+              </h3>
+            </div>
+            <div class="incident-card__badges badge-row">
+              <span class="badge badge--sev2">SEV2</span>
+              <span class="badge badge--acknowledged"
+                ><span class="icon icon--eye" aria-hidden="true"></span>Acknowledged</span
+              >
+            </div>
+            <div class="incident-card__meta">
+              <span
+                ><span class="icon icon--clock" aria-hidden="true"></span>Open for
+                <time datetime="PT1H12M">1h 12m</time></span
+              >
+              <span>Reported by Sara Ali</span>
+            </div>
+          </li>
+
+          <li class="incident-card incident-card--sev3">
+            <div class="incident-card__main">
+              <p class="incident-card__id">
+                <span class="incident-card__number">INC-0040</span> · Search API
+              </p>
+              <h3 class="incident-card__title">
+                <a href="incident.html?id=40">Search results slow, p95 latency above 3 s</a>
+              </h3>
+            </div>
+            <div class="incident-card__badges badge-row">
+              <span class="badge badge--sev3">SEV3</span>
+              <span class="badge badge--mitigated"
+                ><span class="icon icon--shield" aria-hidden="true"></span>Mitigated</span
+              >
+            </div>
+            <div class="incident-card__meta">
+              <span
+                ><span class="icon icon--clock" aria-hidden="true"></span>Open for
+                <time datetime="PT5H40M">5h 40m</time></span
+              >
+              <span>Reported by Youssef Adel</span>
+            </div>
+          </li>
+
+          <li class="incident-card incident-card--sev4">
+            <div class="incident-card__main">
+              <p class="incident-card__id">
+                <span class="incident-card__number">INC-0039</span> · Notifications Worker
+              </p>
+              <h3 class="incident-card__title">
+                <a href="incident.html?id=39">Password reset emails delayed by about 10 minutes</a>
+              </h3>
+            </div>
+            <div class="incident-card__badges badge-row">
+              <span class="badge badge--sev4">SEV4</span>
+              <span class="badge badge--triggered"
+                ><span class="icon icon--octagon-alert" aria-hidden="true"></span>Triggered</span
+              >
+            </div>
+            <div class="incident-card__meta">
+              <span
+                ><span class="icon icon--clock" aria-hidden="true"></span>Open for
+                <time datetime="PT9H5M">9h 5m</time></span
+              >
+              <span>Reported by Mariam Fathy</span>
+            </div>
+          </li>
+
+          <li class="incident-card incident-card--sev2 incident-card--resolved">
+            <div class="incident-card__main">
+              <p class="incident-card__id">
+                <span class="incident-card__number">INC-0038</span> · Checkout Web
+              </p>
+              <h3 class="incident-card__title">
+                <a href="incident.html?id=38">Checkout page fails to load on Safari</a>
+              </h3>
+            </div>
+            <div class="incident-card__badges badge-row">
+              <span class="badge badge--sev2">SEV2</span>
+              <span class="badge badge--resolved"
+                ><span class="icon icon--circle-check" aria-hidden="true"></span>Resolved</span
+              >
+            </div>
+            <div class="incident-card__meta">
+              <span
+                ><span class="icon icon--clock" aria-hidden="true"></span>Resolved in
+                <time datetime="PT2H5M">2h 5m</time></span
+              >
+              <span>Reported by Youssef Adel</span>
+            </div>
+          </li>
+        </ol>
+
+        <!-- Shown by the client when no incident matches the active filters. -->
+        <div class="empty-state" data-region="empty-state" hidden>
+          <span class="icon icon--search" aria-hidden="true"></span>
+          <h3>No incidents match these filters</h3>
+          <p class="muted">Try a different search term, or clear the filters to see everything.</p>
+          <a class="btn btn--secondary" href="index.html" data-action="clear-filters"
+            >Clear filters</a
+          >
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>SRE Alert Hub · CSE362c / CSE5531 project</p>
+    </footer>
+
+    <div class="toast-region" aria-live="polite" data-region="toasts"></div>
+  </body>
+</html>

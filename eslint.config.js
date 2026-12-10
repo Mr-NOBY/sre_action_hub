@@ -8,6 +8,11 @@ const noHtmlSinks = [
   { property: 'outerHTML', message: 'Use textContent or createElement (XSS control).' },
   { property: 'insertAdjacentHTML', message: 'Use createElement (XSS control).' },
   { object: 'document', property: 'write', message: 'Use createElement (XSS control).' },
+  // replaceChildren() stringifies arrays instead of flattening them (defect M2-1).
+  {
+    property: 'replaceChildren',
+    message: 'Use setChildren() from public/js/render/dom.js; it flattens arrays (defect M2-1).',
+  },
 ];
 
 export default [
@@ -24,16 +29,19 @@ export default [
     },
     rules: {
       'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
-      eqeqeq: ['error', 'always'],
+      eqeqeq: ['error', 'always', { null: 'ignore' }],
       'prefer-const': 'error',
       'no-var': 'error',
-      'no-restricted-properties': ['error', ...noHtmlSinks],
     },
   },
   {
+    // Browser code: DOM rules apply here (scripts and tests may read HTML freely).
     files: ['public/js/**/*.js'],
     languageOptions: {
       globals: { ...globals.browser },
+    },
+    rules: {
+      'no-restricted-properties': ['error', ...noHtmlSinks],
     },
   },
 ];

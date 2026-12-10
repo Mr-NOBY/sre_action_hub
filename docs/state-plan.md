@@ -6,19 +6,29 @@ This is the plan the client JavaScript follows from M2 onward. It says where sta
 
 ## 1. Modules
 
-All client code lives in `public/js/` as ES modules. Each page loads `main.js`, which reads `<body data-page="…">` and starts that page.
+All client code lives in `public/js/` as ES modules. Each page loads `main.js`, which reads `<body data-page="…">` and starts that page. `render` and `events` are folders with one module per page, so each journey's code can be read on its own.
 
-| Module      | Responsibility                                                                                        | May touch the DOM? | May call the network? |
-| ----------- | ----------------------------------------------------------------------------------------------------- | ------------------ | --------------------- |
-| `api.js`    | Every `fetch` call. Turns HTTP errors into `{ status, code, message, fields, requestId }`             | no                 | **yes, only here**    |
-| `state.js`  | The store: `getState()`, `setState(patch)`, `subscribe(fn)`                                           | no                 | no                    |
-| `derive.js` | Pure functions that compute display values from state (time open, counts, filtered lists, duplicates) | no                 | no                    |
-| `render.js` | Builds the DOM from state with `createElement` and `textContent`                                      | **yes**            | no                    |
-| `events.js` | Event listeners (delegated on regions). Translates user actions into state changes and API calls      | reads form values  | through `api.js`      |
-| `format.js` | Formatting helpers: durations (`1h 12m`), dates, `INC-0042`                                           | no                 | no                    |
-| `main.js`   | Picks the page, wires `subscribe(render)`, attaches events, loads first data                          | no                 | no                    |
+| Module        | Responsibility                                                                                                                            | May touch the DOM? | May call the network? |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | --------------------- |
+| `api.js`      | Every backend call. Turns HTTP errors into an `ApiError` with `{ status, code, message, fields, requestId }`                              | no                 | **yes, only here**    |
+| `state.js`    | The store: `getState()`, `setState(patch)`, `subscribe((state, prev) => …)`                                                               | no                 | no                    |
+| `rules.js`    | Business rules shared with the server: severities, transition table, validation, MTTA/MTTR                                                | no                 | no                    |
+| `derive.js`   | Pure functions that compute display values from state (time open, counts, duplicates, who may act)                                        | no                 | no                    |
+| `url.js`      | Filters ⇄ query string, safe `?next=` redirects, id parsing                                                                               | no                 | no                    |
+| `format.js`   | Durations (`1h 12m`), dates in the viewer's time zone, `INC-0042`, local time ⇄ UTC                                                       | no                 | no                    |
+| `render/*.js` | Build the DOM from state with `h()` / `setChildren()` (text only, never HTML). `dom.js` holds the helpers; one module per page            | **yes**            | no                    |
+| `events/*.js` | One module per page: listeners (delegated), state changes, API calls, focus moves. `common.js` holds toasts, flash messages and the clock | reads form values  | through `api.js`      |
+| `main.js`     | Checks the session, wires the user menu and toasts, starts the page, sets `body[data-ready]`                                              | no                 | through `api.js`      |
+| `mock/*.js`   | **M2 only.** In-browser backend with the same HTTP contract as the M3 server. Deleted in M3                                               | no                 | —                     |
 
-`derive.js` and `format.js` have no browser dependencies, so they are unit-tested directly with `node:test`.
+`rules.js`, `derive.js`, `url.js`, `format.js` and the mock backend have no browser dependencies, so `tests/unit/` runs them directly with `node:test`.
+
+### Rendering only what changed
+
+Every subscriber receives `(state, prev)` and redraws a region only when its slice changed identity (`state.incidents !== prev.incidents`). Updates replace nested objects and never mutate them, and the store freezes each state to enforce this. Two consequences:
+
+- The one-minute clock tick changes only `now`. The Incidents page then updates the "open for" `<time>` elements in place, without rebuilding the list, so a keyboard user's focus on a link is never lost.
+- On the incident page, a status form error changes only `statusForm`. The form's errors and buttons are updated in place, so text the responder has typed survives.
 
 ## 2. Data flow
 

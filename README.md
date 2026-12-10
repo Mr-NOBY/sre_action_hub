@@ -4,7 +4,7 @@ A ServiceHub for incident reporting and response, built for CSE362c / CSE5531 (F
 
 Engineers and support staff report incidents that affect an internal service (for example an API returning errors or a slow login page). On-call responders from the team that owns the service acknowledge, mitigate and resolve them. The system keeps a timestamped timeline of each incident and derives every service's current status and its mean time to acknowledge (MTTA) and mean time to resolve (MTTR).
 
-> **Status:** M1 (static, semantic and responsive interface). Pages use sample data until the client logic (M2) and the API (M3) arrive; see [Milestones](#milestones).
+> **Status:** M2 (working client). Every journey works in the browser against an in-browser mock of the API; the real server and SQLite arrive in M3. See [Milestones](#milestones).
 
 ## Team
 
@@ -79,17 +79,25 @@ cp .env.example .env   # then replace the dummy values
 npm run lint
 ```
 
-### Viewing the interface (M1)
+### Running the M2 client
 
-The pages are static in M1. Open `public/index.html` in a browser; every page links to the others.
+Browsers don't load ES modules from `file://`, so serve `public/` over HTTP:
 
-| Command                    | What it does                                                                                            |
-| -------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `npm run lint`             | ESLint, including the ban on HTML-writing DOM calls                                                     |
-| `npm run format:check`     | Prettier check                                                                                          |
-| `npm run check:contrast`   | Checks every text/background colour pair in both themes against WCAG AA (4.5:1)                         |
-| `npm run build:icons`      | Regenerates `public/css/icons.css` from `public/img/icons/*.svg`                                        |
-| `npm run capture:ui -- m1` | Screenshots of every page at 375 px and 1280 px, light and dark, plus an axe scan (needs Google Chrome) |
+```bash
+npm run serve:static     # http://localhost:5173
+```
+
+Sign in as `sara` (reporter) or `omar` (Payments responder) with the password `demo`. Data lives in the tab's `sessionStorage` and resets when the tab closes; the mock is replaced by the real API in M3.
+
+| Command                    | What it does                                                                                              |
+| -------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `npm test`                 | Unit tests: shared business rules, derived values, URL handling and the mock API contract                 |
+| `npm run lint`             | ESLint, including the bans on HTML-writing DOM calls and on raw `replaceChildren`                         |
+| `npm run format:check`     | Prettier check                                                                                            |
+| `npm run check:contrast`   | Every text/background colour pair in both themes against WCAG AA (4.5:1)                                  |
+| `npm run capture:m2`       | Drives J1–J3 in Chrome at 375 px and 1280 px, saving screenshots and an axe report (needs `serve:static`) |
+| `npm run capture:ui -- m1` | The M1 static screenshots (static pages only)                                                             |
+| `npm run build:icons`      | Regenerates `public/css/icons.css` from `public/img/icons/*.svg`                                          |
 
 Run, seed and test commands are added in the milestones where they first work.
 
@@ -115,4 +123,5 @@ tests/       unit, API and end-to-end tests
 - [Project proposal](docs/proposal.md)
 - [Design decisions](docs/decisions.md)
 - [Interaction and state plan](docs/state-plan.md)
+- [Defect M2-1 diagnosis](docs/diagnosis/m2-defect.md)
 - [Evidence index](evidence/README.md)

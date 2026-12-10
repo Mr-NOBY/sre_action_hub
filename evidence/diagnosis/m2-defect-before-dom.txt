@@ -1,0 +1,10 @@
+== Incidents filter (#filter-service) ==
+options: 1 (expected 9: placeholder + 8 services)
+optgroups: 0 (expected 3)
+stray text nodes: ["[object HTMLOptGroupElement],[object HTMLOptGroupElement],[object HTMLOptGroupElement]"]
+outerHTML: <select class="select" id="filter-service" name="service"><option value="">All services</option>[object HTMLOptGroupElement],[object HTMLOptGroupElement],[object HTMLOptGroupElement]</select>
+== Report form (#report-service) ==
+options: 1 (expected 9: placeholder + 8 services)
+optgroups: 0 (expected 3)
+stray text nodes: ["[object HTMLOptGroupElement],[object HTMLOptGroupElement],[object HTMLOptGroupElement]"]
+outerHTML: <select class="select" id="report-service" name="serviceSlug" required="" aria-describedby="report-service-hint"><option value="">Choose a service</option>[object HTMLOptGroupElement],[object HTMLOptGroupElement],[object HTMLOptGroupElement]</select>

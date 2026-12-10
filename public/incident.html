@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>INC-0042 Payments API timeouts on card authorisation · SRE Alert Hub</title>
+    <title>Incident · SRE Alert Hub</title>
     <meta name="description" content="Incident details, timeline and status updates." />
     <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="css/tokens.css" />
@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="css/layout.css" />
     <link rel="stylesheet" href="css/components.css" />
     <link rel="stylesheet" href="css/icons.css" />
+    <script type="module" src="js/main.js"></script>
   </head>
   <body data-page="incident">
     <a class="skip-link" href="#main">Skip to main content</a>
@@ -43,10 +44,7 @@
           </ul>
         </nav>
         <div class="user-menu" data-region="user-menu">
-          <p class="user-menu__who">
-            <span class="user-menu__name">Omar Hassan</span>
-            <span class="user-menu__role">Responder · Payments</span>
-          </p>
+          <p class="user-menu__who"></p>
           <button type="button" class="btn btn--ghost btn--sm" data-action="sign-out">
             <span class="icon icon--log-out" aria-hidden="true"></span>Sign out
           </button>
@@ -58,189 +56,16 @@
       <nav class="breadcrumb" aria-label="Breadcrumb">
         <ol>
           <li><a href="index.html">Incidents</a></li>
-          <li aria-current="page">INC-0042</li>
+          <li aria-current="page" data-region="crumb">Incident</li>
         </ol>
       </nav>
 
-      <header class="incident-header" data-region="incident-header">
-        <p class="incident-header__number">INC-0042</p>
-        <h1>Payments API timeouts on card authorisation</h1>
-        <div class="badge-row">
-          <span class="badge badge--sev2">SEV2</span>
-          <span class="badge badge--acknowledged"
-            ><span class="icon icon--eye" aria-hidden="true"></span>Acknowledged</span
-          >
-          <span class="time-open"
-            ><span class="icon icon--clock" aria-hidden="true"></span>Open for
-            <time datetime="PT1H12M">1h 12m</time></span
-          >
-        </div>
-      </header>
-
-      <div class="detail-layout">
-        <div class="detail-layout__main stack">
-          <section class="panel" aria-labelledby="impact-heading">
-            <h2 id="impact-heading">Impact</h2>
-            <!-- prettier-ignore -->
-            <p class="prose" data-region="impact">Roughly 1 in 5 card payments at checkout time out after 30 seconds. Customers in all regions are affected and see "Payment could not be completed". Support has received 14 tickets in the last hour.</p>
-          </section>
-
-          <section class="panel" aria-labelledby="timeline-heading">
-            <h2 id="timeline-heading">Timeline</h2>
-            <ol class="timeline" data-region="timeline">
-              <li class="timeline__item">
-                <span class="timeline__marker badge--triggered" aria-hidden="true"
-                  ><span class="icon icon--octagon-alert"></span
-                ></span>
-                <div>
-                  <p class="timeline__summary">
-                    <strong>Sara Ali</strong> reported the incident as <strong>SEV2</strong>
-                  </p>
-                  <time class="timeline__time" datetime="2026-12-10T18:05:00Z"
-                    >10 Dec 2026, 18:05 UTC</time
-                  >
-                </div>
-              </li>
-              <li class="timeline__item">
-                <span class="timeline__marker badge--acknowledged" aria-hidden="true"
-                  ><span class="icon icon--eye"></span
-                ></span>
-                <div>
-                  <p class="timeline__summary">
-                    <strong>Omar Hassan</strong> changed the status from Triggered to
-                    <strong>Acknowledged</strong>
-                  </p>
-                  <!-- prettier-ignore -->
-                  <p class="timeline__note">Looking at it. Card processor latency is up; checking the connection pool.</p>
-                  <time class="timeline__time" datetime="2026-12-10T18:11:00Z"
-                    >10 Dec 2026, 18:11 UTC · 6m after report</time
-                  >
-                </div>
-              </li>
-            </ol>
-          </section>
-        </div>
-
-        <aside class="detail-layout__side stack" aria-label="Incident details and actions">
-          <section class="panel" aria-labelledby="details-heading">
-            <h2 id="details-heading">Details</h2>
-            <dl class="meta-list" data-region="details">
-              <dt>Service</dt>
-              <dd><a href="index.html?service=payments-api&amp;status=open">Payments API</a></dd>
-              <dt>Owning team</dt>
-              <dd>Payments</dd>
-              <dt>Reported by</dt>
-              <dd>Sara Ali</dd>
-              <dt>Started</dt>
-              <dd><time datetime="2026-12-10T17:55:00Z">10 Dec 2026, 17:55 UTC</time></dd>
-              <dt>Reported</dt>
-              <dd><time datetime="2026-12-10T18:05:00Z">10 Dec 2026, 18:05 UTC</time></dd>
-              <dt>Acknowledged</dt>
-              <dd><time datetime="2026-12-10T18:11:00Z">10 Dec 2026, 18:11 UTC</time></dd>
-            </dl>
-          </section>
-
-          <!-- Responders on the owning team see this. The server enforces the same rule. -->
-          <section class="panel" aria-labelledby="respond-heading" data-region="respond">
-            <h2 id="respond-heading">Update status</h2>
-            <form class="form" method="post" data-form="status" novalidate>
-              <fieldset>
-                <legend class="visually-hidden">New status</legend>
-                <div class="choices">
-                  <div class="choice">
-                    <input
-                      type="radio"
-                      id="next-mitigated"
-                      name="status"
-                      value="Mitigated"
-                      checked
-                    />
-                    <label for="next-mitigated">
-                      <span class="choice__title"
-                        ><span class="icon icon--shield" aria-hidden="true"></span>Mitigated</span
-                      >
-                      <span class="choice__hint"
-                        >Impact has stopped; the cause may not be fixed.</span
-                      >
-                    </label>
-                  </div>
-                  <div class="choice">
-                    <input type="radio" id="next-resolved" name="status" value="Resolved" />
-                    <label for="next-resolved">
-                      <span class="choice__title"
-                        ><span class="icon icon--circle-check" aria-hidden="true"></span
-                        >Resolved</span
-                      >
-                      <span class="choice__hint">The service is fully restored.</span>
-                    </label>
-                  </div>
-                </div>
-              </fieldset>
-
-              <div class="field">
-                <label for="status-note"
-                  >Note <span class="field__optional">(optional)</span></label
-                >
-                <textarea
-                  class="textarea"
-                  id="status-note"
-                  name="note"
-                  rows="3"
-                  maxlength="2000"
-                  aria-describedby="status-note-hint"
-                ></textarea>
-                <p id="status-note-hint" class="field__hint">
-                  What was done. Added to the timeline.
-                </p>
-              </div>
-
-              <!-- Shown only when "Resolved" is selected. -->
-              <div class="field" data-show-when="Resolved" hidden>
-                <label for="resolution-summary">Resolution summary</label>
-                <textarea
-                  class="textarea"
-                  id="resolution-summary"
-                  name="resolutionSummary"
-                  rows="3"
-                  maxlength="2000"
-                  aria-describedby="resolution-summary-hint"
-                ></textarea>
-                <p id="resolution-summary-hint" class="field__hint">
-                  Required to resolve. How was the service restored?
-                </p>
-              </div>
-
-              <div class="field" data-show-when="Resolved" hidden>
-                <label for="root-cause"
-                  >Suspected root cause <span class="field__optional">(optional)</span></label
-                >
-                <input class="input" id="root-cause" name="rootCause" type="text" maxlength="500" />
-              </div>
-
-              <button type="submit" class="btn btn--primary btn--block">Update status</button>
-            </form>
-          </section>
-
-          <!-- The reporter sees this while the incident is still Triggered. -->
-          <section
-            class="panel"
-            aria-labelledby="reporter-heading"
-            data-region="reporter-actions"
-            hidden
-          >
-            <h2 id="reporter-heading">Your report</h2>
-            <p class="field__hint">
-              You can change or withdraw this report until a responder acknowledges it.
-            </p>
-            <div class="button-row">
-              <a class="btn btn--secondary" href="report.html?edit=42">Edit report</a>
-              <button type="button" class="btn btn--danger" data-action="withdraw">
-                Withdraw report
-              </button>
-            </div>
-          </section>
-        </aside>
-      </div>
+      <article data-region="incident" aria-busy="true">
+        <h1 class="visually-hidden">Loading incident</h1>
+        <div class="skeleton skeleton-line skeleton-line--short" aria-hidden="true"></div>
+        <div class="skeleton skeleton-line skeleton-line--title" aria-hidden="true"></div>
+        <div class="skeleton skeleton-panel" aria-hidden="true"></div>
+      </article>
     </main>
 
     <footer class="app-footer">

@@ -1,0 +1,12 @@
+== filter page (#filter-service) ==
+options: 9 (expected 9: placeholder + 8 services)
+optgroups: 3 (expected 3)
+stray text nodes: []
+outerHTML: <select class="select" id="filter-service" name="service"><option value="">All services</option><optgroup label="Payments"><option value="payments-api">Payments API</option><option value="checkout-web">Checkout Web</option><option value="billing-worker">Billing Worker</option></optgroup><optgroup label="Identity"><option value="login-service">Login Service</option><option value="user-profile-api">User Profile API</option></optgroup><optgroup label="Platform"><option value="search-api">Search API</option><option value="notifications-worker">Notifications Worker</option><option value="cdn-edge">CDN Edge</option></optgroup></select>
+
+== report page (#report-service) ==
+options: 9 (expected 9: placeholder + 8 services)
+optgroups: 3 (expected 3)
+stray text nodes: []
+outerHTML: <select class="select" id="report-service" name="serviceSlug" required="" aria-describedby="report-service-hint"><option value="">Choose a service</option><optgroup label="Payments"><option value="payments-api">Payments API</option><option value="checkout-web">Checkout Web</option><option value="billing-worker">Billing Worker</option></optgroup><optgroup label="Identity"><option value="login-service">Login Service</option><option value="user-profile-api">User Profile API</option></optgroup><optgroup label="Platform"><option value="search-api">Search API</option><option value="notifications-worker">Notifications Worker</option><option value="cdn-edge">CDN Edge</option></optgroup></select>
+

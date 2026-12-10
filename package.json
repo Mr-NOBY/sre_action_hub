@@ -13,7 +13,11 @@
     "format:check": "prettier --check .",
     "build:icons": "node scripts/build-icons.js",
     "check:contrast": "node scripts/check-contrast.js",
-    "capture:ui": "node scripts/capture-ui.js"
+    "capture:ui": "node scripts/capture-ui.js",
+    "test:unit": "node --test \"tests/unit/**/*.test.js\"",
+    "test": "npm run test:unit",
+    "serve:static": "node scripts/serve-static.js",
+    "capture:m2": "node scripts/capture-m2.js"
   },
   "repository": {
     "type": "git",

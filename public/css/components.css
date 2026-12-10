@@ -389,6 +389,8 @@
 }
 
 .choice input {
+  position: relative;
+  z-index: 1; /* above the label's full-card click overlay */
   flex: none;
   width: 1.125rem;
   height: 1.125rem;
@@ -993,4 +995,127 @@
 
 .disclosure[open] summary {
   margin-bottom: var(--space-2);
+}
+
+/* ---------- Loading placeholders ---------- */
+
+.skeleton {
+  display: block;
+  list-style: none;
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-sunken) 25%,
+    var(--color-border) 50%,
+    var(--color-surface-sunken) 75%
+  );
+  background-size: 200% 100%;
+  border-radius: var(--radius-md);
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+.skeleton-card {
+  height: 6.5rem;
+  border-radius: var(--radius-lg);
+}
+
+.skeleton-panel {
+  min-height: 10rem;
+  margin-top: var(--space-6);
+  border-radius: var(--radius-lg);
+}
+
+.skeleton-line {
+  height: 1rem;
+  margin-bottom: var(--space-3);
+}
+
+.skeleton-line--short {
+  width: 6rem;
+}
+
+.skeleton-line--title {
+  width: min(32rem, 90%);
+  height: 2rem;
+}
+
+/* Results being refreshed: keep them visible but clearly not final. */
+.is-stale {
+  opacity: 0.55;
+  transition: opacity var(--duration-base);
+}
+
+/* ---------- Toasts ---------- */
+
+.toast {
+  align-items: flex-start;
+}
+
+.toast__text {
+  flex: 1;
+}
+
+.toast__close {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  margin: -0.25rem -0.5rem -0.25rem 0;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+
+.toast__close:hover {
+  color: var(--color-text);
+  background: var(--color-surface-sunken);
+}
+
+/* ---------- Misc ---------- */
+
+.callout__meta {
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.callout .btn {
+  margin-top: var(--space-2);
+}
+
+.report-success {
+  padding: var(--space-6);
+}
+
+.report-success h2 {
+  font-size: var(--text-xl);
+}
+
+.report-success p {
+  margin-block: var(--space-2) var(--space-4);
+}
+
+.resolution__cause {
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+[data-region='duplicate-list'] li {
+  margin-top: var(--space-1);
 }

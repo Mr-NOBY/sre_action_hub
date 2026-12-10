@@ -1,0 +1,6 @@
+
+public/js/example.js
+  2:1  error  'replaceChildren' is restricted from being used. Use setChildren() from public/js/render/dom.js; it flattens arrays (defect M2-1)  no-restricted-properties
+
+✖ 1 problem (1 error, 0 warnings)
+

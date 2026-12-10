@@ -201,7 +201,7 @@
 
 @media (min-width: 64rem) {
   .detail-layout {
-    grid-template-columns: minmax(0, 1fr) 22rem;
+    grid-template-columns: minmax(0, 1fr) 24rem;
     align-items: start;
   }
 

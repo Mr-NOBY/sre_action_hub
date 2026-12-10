@@ -4,7 +4,7 @@ A ServiceHub for incident reporting and response, built for CSE362c / CSE5531 (F
 
 Engineers and support staff report incidents that affect an internal service (for example an API returning errors or a slow login page). On-call responders from the team that owns the service acknowledge, mitigate and resolve them. The system keeps a timestamped timeline of each incident and derives every service's current status and its mean time to acknowledge (MTTA) and mean time to resolve (MTTR).
 
-> **Status:** M0 (repository and scope). The application code arrives from M1 onward; see [Milestones](#milestones).
+> **Status:** M1 (static, semantic and responsive interface). Pages use sample data until the client logic (M2) and the API (M3) arrive; see [Milestones](#milestones).
 
 ## Team
 
@@ -79,12 +79,24 @@ cp .env.example .env   # then replace the dummy values
 npm run lint
 ```
 
+### Viewing the interface (M1)
+
+The pages are static in M1. Open `public/index.html` in a browser; every page links to the others.
+
+| Command                    | What it does                                                                                            |
+| -------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `npm run lint`             | ESLint, including the ban on HTML-writing DOM calls                                                     |
+| `npm run format:check`     | Prettier check                                                                                          |
+| `npm run check:contrast`   | Checks every text/background colour pair in both themes against WCAG AA (4.5:1)                         |
+| `npm run build:icons`      | Regenerates `public/css/icons.css` from `public/img/icons/*.svg`                                        |
+| `npm run capture:ui -- m1` | Screenshots of every page at 375 px and 1280 px, light and dark, plus an axe scan (needs Google Chrome) |
+
 Run, seed and test commands are added in the milestones where they first work.
 
 ## Repository layout
 
 ```
-docs/        proposal, decisions, and (from later milestones) API, state plan, security, diagnosis
+docs/        proposal, decisions, interaction and state plan; later API, security, diagnosis
 evidence/    UI, HTTP, validation, quality and security evidence, one folder each
 public/      static front end (from M1)
 server/      Express API, domain logic and SQLite data layer (from M3)
@@ -102,4 +114,5 @@ tests/       unit, API and end-to-end tests
 
 - [Project proposal](docs/proposal.md)
 - [Design decisions](docs/decisions.md)
+- [Interaction and state plan](docs/state-plan.md)
 - [Evidence index](evidence/README.md)

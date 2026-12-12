@@ -4,7 +4,7 @@ A ServiceHub for incident reporting and response, built for CSE362c / CSE5531 (F
 
 Engineers and support staff report incidents that affect an internal service (for example an API returning errors or a slow login page). On-call responders from the team that owns the service acknowledge, mitigate and resolve them. The system keeps a timestamped timeline of each incident and derives every service's current status and its mean time to acknowledge (MTTA) and mean time to resolve (MTTR).
 
-> **Status:** M3 (Express REST API + SQLite persistence). All three user journeys (J1–J3) run end-to-end against the real server; the M2 in-browser mock (`public/js/mock/`) has been removed. See [Milestones](#milestones) and the [API contract](docs/api.md).
+> **Status:** M4 (quality, accessibility, security verification, CI, and diagnosis). All three user journeys (J1–J3) run end-to-end against the real server (M3), with Playwright/axe regression suites, a verified security control matrix, and a worked insufficient-evidence diagnosis. See [Milestones](#milestones), the [API contract](docs/api.md), and [security](docs/security.md).
 
 ## Team
 
@@ -82,18 +82,20 @@ npm start              # Express + SQLite server at http://localhost:3000
 
 Open <http://localhost:3000> and sign in as `sara` (reporter) or `omar` (Payments responder) with the `SEED_PASSWORD` from `.env` (`demo` in local demo setups). Incidents and sessions persist in the SQLite database (`DATABASE_PATH`, `./data/sre-alert-hub.db` by default) across restarts; re-run `npm run db:reset` to reseed the demo data.
 
-| Command                    | What it does                                                                                                                 |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `npm run db:reset`         | Initializes the SQLite schema and seeds demo teams, services, users and incidents from `.env`                                |
-| `npm start`                | Starts the Express + SQLite server at <http://localhost:3000> (serves the API and `public/`; see [docs/api.md](docs/api.md)) |
-| `npm test`                 | Unit tests plus the Supertest API tests                                                                                      |
-| `npm run test:api`         | Supertest API tests, including the restart-persistence test                                                                  |
-| `npm run capture:m3`       | Captures M3 HTTP, validation, SQLite persistence and browser E2E evidence against a real spawned server                      |
-| `npm run lint`             | ESLint, including the bans on HTML-writing DOM calls and on raw `replaceChildren`                                            |
-| `npm run format:check`     | Prettier check                                                                                                               |
-| `npm run check:contrast`   | Every text/background colour pair in both themes against WCAG AA (4.5:1)                                                     |
-| `npm run capture:ui -- m1` | The M1 static screenshots (static pages only)                                                                                |
-| `npm run build:icons`      | Regenerates `public/css/icons.css` from `public/img/icons/*.svg`                                                             |
+| Command                    | What it does                                                                                                                  |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `npm run db:reset`         | Initializes the SQLite schema and seeds demo teams, services, users and incidents from `.env`                                 |
+| `npm start`                | Starts the Express + SQLite server at <http://localhost:3000> (serves the API and `public/`; see [docs/api.md](docs/api.md))  |
+| `npm test`                 | Unit tests plus the Supertest API tests                                                                                       |
+| `npm run test:api`         | Supertest API tests, including the restart-persistence test                                                                   |
+| `npm run test:e2e`         | Playwright E2E regression and accessibility (axe) journeys against a real spawned server                                      |
+| `npm run capture:m3`       | Captures M3 HTTP, validation, SQLite persistence and browser E2E evidence against a real spawned server                       |
+| `npm run capture:m4`       | Captures M4 security verification (Helmet, session, rate limit, SQLi, RBAC, ESLint guard) and the both-409 diagnosis evidence |
+| `npm run lint`             | ESLint, including the bans on HTML-writing DOM calls and on raw `replaceChildren`                                             |
+| `npm run format:check`     | Prettier check                                                                                                                |
+| `npm run check:contrast`   | Every text/background colour pair in both themes against WCAG AA (4.5:1)                                                      |
+| `npm run capture:ui -- m1` | The M1 static screenshots (static pages only)                                                                                 |
+| `npm run build:icons`      | Regenerates `public/css/icons.css` from `public/img/icons/*.svg`                                                              |
 
 `npm run capture:m3` spawns its own `server/index.js` against a temporary seeded SQLite file on a free port, so it needs no running server — just `npm install` and a local Chrome for Playwright.
 
@@ -120,5 +122,8 @@ tests/       unit, API and end-to-end tests
 - [Design decisions](docs/decisions.md)
 - [Interaction and state plan](docs/state-plan.md)
 - [API contract](docs/api.md)
+- [Security model](docs/security.md)
 - [Defect M2-1 diagnosis](docs/diagnosis/m2-defect.md)
+- [Insufficient-evidence diagnosis (M4)](docs/diagnosis/m4-insufficient-evidence.md)
+- [Defect register and next actions](docs/defects.md)
 - [Evidence index](evidence/README.md)

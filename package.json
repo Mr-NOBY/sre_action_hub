@@ -21,7 +21,8 @@
     "test:e2e": "playwright test",
     "db:reset": "node server/db/seed.js",
     "capture:m3": "node scripts/capture-m3.js",
-    "capture:m4": "node scripts/capture-m4.js"
+    "capture:m4": "node scripts/capture-m4.js",
+    "capture:m5": "node scripts/capture-m5.js"
   },
   "repository": {
     "type": "git",

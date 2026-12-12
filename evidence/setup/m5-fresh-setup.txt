@@ -1,0 +1,42 @@
+# SRE Alert Hub: tested setup (2026-12-12T15:44:15Z)
+node v22.22.2, npm 10.9.7, Linux 7.3.8-200.fc44.x86_64
+
+== 1. Get the code
+clean copy of the working tree at fdbe42d (+ uncommitted changes)
+
+== 2. Install exactly the locked dependencies
+$ npm ci --no-audit --no-fund --loglevel=error
+
+added 198 packages in 1s
+
+== 3. Configure (.env from .env.example)
+$ cp .env.example .env
+set SESSION_SECRET (random, not shown), SEED_PASSWORD=demo, PORT=30946
+
+== 4. Create and seed the database
+$ npm run --silent db:reset
+Seeded ./data/sre-alert-hub.db: 3 teams, 8 services, 6 users, 10 incidents, 28 events.
+
+== 5. Unit and API tests on the clean copy
+# tests 60
+# pass 60
+# fail 0
+# tests 94
+# pass 94
+# fail 0
+
+== 6. Start the server (npm start)
+GET /healthz: {"ok":true,"db":"ok"}
+
+== 7. Sign in as a reporter and report an incident
+POST /api/auth/login (sara): {"user":{"id":1,"username":"sara","displayName":"Sara Ali","role":"reporter","team":null}} -> HTTP 200
+created INC-0011 Triggered service Search API
+
+== 8. Restart the server; the incident and the session survive
+GET /api/incidents/11 with the pre-restart cookie: INC-0011 Setup check: search is slow (Triggered)
+
+== 9. Responder access rule
+POST /api/auth/login (omar, Payments): ,"team":{"slug":"payments","name":"Payments"}}} -> HTTP 200
+PATCH /api/incidents/11/status as Payments on a Platform incident: 59a8cee"} -> HTTP 403
+
+Setup verified: install, configure, seed, tests, start, write, restart, read.

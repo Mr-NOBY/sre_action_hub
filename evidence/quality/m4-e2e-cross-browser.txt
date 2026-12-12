@@ -1,0 +1,22 @@
+# npx playwright test  (all projects; 2026-12-12T15:11Z)
+
+Running 16 tests using 1 worker
+
+  ✓   1 [desktop-1280] › tests/e2e/journeys.spec.js:116:1 › J1: browse and keyboard-only filter walkthrough (M2-1 regression) (1.2s)
+  ✓   2 [desktop-1280] › tests/e2e/journeys.spec.js:179:1 › J2: report validation, XSS safety, edit and withdraw (1.3s)
+  ✓   3 [desktop-1280] › tests/e2e/journeys.spec.js:261:1 › J3: responder workflow, concurrent conflict and service recovery (7.4s)
+  ✓   4 [desktop-1280] › tests/e2e/journeys.spec.js:344:1 › accessibility: axe WCAG 2.2 AA and zero browser errors on all pages (3.0s)
+  ✓   5 [mobile-375] › tests/e2e/journeys.spec.js:116:1 › J1: browse and keyboard-only filter walkthrough (M2-1 regression) (1.2s)
+  ✓   6 [mobile-375] › tests/e2e/journeys.spec.js:179:1 › J2: report validation, XSS safety, edit and withdraw (1.3s)
+  ✓   7 [mobile-375] › tests/e2e/journeys.spec.js:261:1 › J3: responder workflow, concurrent conflict and service recovery (7.5s)
+  ✓   8 [mobile-375] › tests/e2e/journeys.spec.js:344:1 › accessibility: axe WCAG 2.2 AA and zero browser errors on all pages (2.7s)
+  ✓   9 [firefox-1280] › tests/e2e/journeys.spec.js:116:1 › J1: browse and keyboard-only filter walkthrough (M2-1 regression) (2.2s)
+  ✓  10 [firefox-1280] › tests/e2e/journeys.spec.js:179:1 › J2: report validation, XSS safety, edit and withdraw (2.0s)
+  ✓  11 [firefox-1280] › tests/e2e/journeys.spec.js:261:1 › J3: responder workflow, concurrent conflict and service recovery (8.0s)
+  ✓  12 [firefox-1280] › tests/e2e/journeys.spec.js:344:1 › accessibility: axe WCAG 2.2 AA and zero browser errors on all pages (4.3s)
+  ✓  13 [firefox-375] › tests/e2e/journeys.spec.js:116:1 › J1: browse and keyboard-only filter walkthrough (M2-1 regression) (2.3s)
+  ✓  14 [firefox-375] › tests/e2e/journeys.spec.js:179:1 › J2: report validation, XSS safety, edit and withdraw (1.9s)
+  ✓  15 [firefox-375] › tests/e2e/journeys.spec.js:261:1 › J3: responder workflow, concurrent conflict and service recovery (8.0s)
+  ✓  16 [firefox-375] › tests/e2e/journeys.spec.js:344:1 › accessibility: axe WCAG 2.2 AA and zero browser errors on all pages (4.6s)
+
+  16 passed (1.1m)

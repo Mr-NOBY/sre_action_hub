@@ -17,7 +17,7 @@ SRE Alert Hub is a small internal incident tool. Its security principle is that 
 
 ## Notes and residual risks
 
-- **Session cookie `Secure` flag (local HTTP).** `server/index.js` configures `secureCookie: false` so the local HTTP demo works. A deployment behind an HTTPS proxy must enable `trust proxy` and `secure: true` so the cookie is only sent over HTTPS — tracked as defect M4-3 in [defects.md](defects.md).
+- **Session cookie `Secure` flag.** Off by default, so the local HTTP demo works. Behind an HTTPS proxy, set `COOKIE_SECURE=true`: the cookie then gets `Secure`, and Express trusts the proxy's `X-Forwarded-Proto` (defect M4-3, closed; tested in `tests/api/security.test.js`).
 - **Oversized or wrongly encoded bodies.** `express.json({ limit: '64kb' })` rejects over-limit bodies with 413 and non-UTF-8 bodies with 415, in the standard error envelope (defects M4-4 and M4-5, fixed; pinned in `tests/api/api.test.js`).
 - **Evidence hygiene.** Capture scripts never write raw session cookie values or password hashes to evidence files; session ids are recorded as SHA-256 digests (see the session section of the M4 security evidence), and `set-cookie` values are redacted in saved exchanges.
 - **Incident diagnosis relies on surfaced ids.** Every error response carries a `requestId` (and an `x-request-id` header) that matches a structured pino log line. For a 500 this includes the error line with the stack trace, not only the access line (defect M4-6, fixed). This is what makes cases like the M4 409 diagnosis ([diagnosis/m4-insufficient-evidence.md](diagnosis/m4-insufficient-evidence.md)) resolvable from a user report.

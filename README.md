@@ -4,7 +4,7 @@ A ServiceHub for incident reporting and response, built for CSE362c / CSE5531 (F
 
 Engineers and support staff report incidents that affect an internal service (for example an API returning errors or a slow login page). On-call responders from the team that owns the service acknowledge, mitigate and resolve them. The system keeps a timestamped timeline of each incident and derives every service's current status and its mean time to acknowledge (MTTA) and mean time to resolve (MTTR).
 
-> **Status:** M4 (quality, accessibility, security verification, CI, and diagnosis). All three user journeys (J1–J3) run end-to-end against the real server (M3), with Playwright/axe regression suites, a verified security control matrix, and a worked insufficient-evidence diagnosis. See [Milestones](#milestones), the [API contract](docs/api.md), and [security](docs/security.md).
+> **Status:** Released as `v1.0.0` (M5). All three journeys run end-to-end against the Express + SQLite server, verified by unit, API and browser tests in Chrome and Firefox, with 0 axe violations and Lighthouse accessibility 100 on every page. Start with [Getting started](#getting-started); the [evidence index](evidence/README.md) maps every course requirement to its proof.
 
 ## Team
 
@@ -53,7 +53,7 @@ In small engineering teams, incidents are reported in chat threads or by email. 
 | Front end   | Semantic HTML5, mobile-first CSS (Flexbox and Grid), plain JavaScript ES modules (`api`, `state`, `derive`, `render`, `events`) |
 | Server      | Node.js 22 LTS, Express, JSON REST API, express-session with a SQLite session store, bcrypt, helmet                             |
 | Data        | SQLite through better-sqlite3, `schema.sql` and a seed script                                                                   |
-| Quality     | node:test with supertest, Playwright, axe-core, Lighthouse, ESLint, Prettier, GitHub Actions CI                                 |
+| Quality     | node:test with supertest, Playwright (Chrome, Firefox), axe-core, Lighthouse, ESLint, Prettier, GitHub Actions CI               |
 | Operability | `/healthz`, pino structured logs with request IDs and response times                                                            |
 
 ## Milestones
@@ -74,7 +74,7 @@ Prerequisites: Node.js 22 or later, and npm.
 ```bash
 git clone https://github.com/Mr-NOBY/sre_action_hub.git
 cd sre_action_hub
-npm install
+npm ci                 # installs the exact locked versions
 cp .env.example .env   # then set SESSION_SECRET and SEED_PASSWORD
 npm run db:reset       # initializes the SQLite schema and seeds demo data from .env
 npm start              # Express + SQLite server at http://localhost:3000
@@ -90,6 +90,7 @@ Open <http://localhost:3000> and sign in as `sara` (reporter) or `omar` (Payment
 | `npm run test:api`         | Supertest API tests, including the restart-persistence test                                                                                       |
 | `npm run test:e2e`         | Playwright E2E and axe journeys in Chrome and Firefox at 375/1280 px, against a real spawned server (first run: `npx playwright install firefox`) |
 | `npm run capture:m3`       | Captures M3 HTTP, validation, SQLite persistence and browser E2E evidence against a real spawned server                                           |
+| `npm run capture:m5`       | Final UI evidence: J1–J3 at 375/1280 px plus dark mode on the released app, with an axe scan of every state                                       |
 | `npm run capture:m4`       | Captures M4 security verification (Helmet, session, rate limit, SQLi, RBAC, ESLint guard) and the both-409 diagnosis evidence                     |
 | `npm run lint`             | ESLint, including the bans on HTML-writing DOM calls and on raw `replaceChildren`                                                                 |
 | `npm run format:check`     | Prettier check                                                                                                                                    |
@@ -97,16 +98,21 @@ Open <http://localhost:3000> and sign in as `sara` (reporter) or `omar` (Payment
 | `npm run capture:ui -- m1` | The M1 static screenshots (static pages only)                                                                                                     |
 | `npm run build:icons`      | Regenerates `public/css/icons.css` from `public/img/icons/*.svg`                                                                                  |
 
-`npm run capture:m3` spawns its own `server/index.js` against a temporary seeded SQLite file on a free port, so it needs no running server — just `npm install` and a local Chrome for Playwright.
+The capture scripts and the e2e tests start their own server on a temporary seeded database, so they need no running server, only a local Chrome (and Firefox via `npx playwright install firefox` for the e2e tests).
+
+**Tested setup.** `scripts/verify-setup.sh` follows the steps above on a clean copy (or, given a repository URL and tag, a fresh clone), runs the tests, starts the server, writes an incident, restarts and reads it back. The release run is in [`evidence/setup/m5-fresh-setup.txt`](evidence/setup/m5-fresh-setup.txt).
+
+**Configuration** (`.env`): `SESSION_SECRET` (required), `SEED_PASSWORD`, `PORT` (3000), `DATABASE_PATH`, `LOG_LEVEL`, and `COOKIE_SECURE=true` only when served over HTTPS.
 
 ## Repository layout
 
 ```
-docs/        proposal, decisions, interaction and state plan; later API, security, diagnosis
-evidence/    UI, HTTP, validation, quality and security evidence, one folder each
-public/      static front end (from M1)
-server/      Express API, domain logic and SQLite data layer (from M3)
-tests/       unit, API and end-to-end tests
+docs/        proposal, decisions, state plan, API, security, defects, diagnoses, report, demo
+evidence/    ui, http, validation, quality, lighthouse, security, diagnosis, setup
+public/      front end: semantic HTML pages, CSS, ES modules (render/, events/, rules.js shared with the server)
+server/      Express app, routes, middleware, SQLite schema, seed and session store
+scripts/     evidence capture, contrast check, icon build, setup verification
+tests/       unit (node:test), API (supertest), e2e (Playwright + axe)
 ```
 
 ## Working agreement
@@ -114,7 +120,7 @@ tests/       unit, API and end-to-end tests
 - Work goes through feature branches and pull requests into `main`, using [Conventional Commits](https://www.conventionalcommits.org/).
 - Each milestone gate is tagged.
 - Secrets live only in a local `.env`. Only `.env.example` with dummy values is committed.
-- Defects are tracked as GitHub Issues.
+- Defects are recorded in [docs/defects.md](docs/defects.md) with how each was found, fixed and tested.
 
 ## Documents
 
@@ -127,3 +133,6 @@ tests/       unit, API and end-to-end tests
 - [Insufficient-evidence diagnosis (M4)](docs/diagnosis/m4-insufficient-evidence.md)
 - [Defect register and next actions](docs/defects.md)
 - [Evidence index](evidence/README.md)
+- [Final report](docs/report/SRE_Alert_Hub_Report.docx)
+- [Demo script](docs/demo-script.md)
+- [Presentation outline](docs/slides-outline.md)

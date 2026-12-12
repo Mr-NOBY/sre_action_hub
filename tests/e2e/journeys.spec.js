@@ -165,6 +165,8 @@ test('J1: browse and keyboard-only filter walkthrough (M2-1 regression)', async 
     'Payments API timeouts on card authorisation',
   );
   await expect(page.getByRole('heading', { level: 1 })).toHaveAttribute('tabindex', '-1');
+  // M4-1: once the incident has loaded, focus is on its heading.
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
   await expect(page.getByRole('heading', { name: 'Timeline' })).toBeVisible();
   await expect(page.locator('.timeline__item')).toHaveCount(2);
 

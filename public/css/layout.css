@@ -153,6 +153,10 @@
 
 .page {
   max-width: var(--content-max);
+  /* At least a screen tall, so the footer starts below the fold and content
+     arriving after load never moves it into view (cumulative layout shift). */
+  min-height: 100vh;
+  min-height: 100dvh;
   margin-inline: auto;
   padding: var(--space-6) var(--space-4) var(--space-12);
 }

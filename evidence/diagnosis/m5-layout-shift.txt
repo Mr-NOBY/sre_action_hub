@@ -1,0 +1,46 @@
+# M5-1: content jumps when data arrives (cumulative layout shift)
+#
+# Found by Lighthouse (M5). Measured with a PerformanceObserver on
+# 'layout-shift' entries in Chrome, signed in as omar, seeded data, 1.5 s after
+# navigation. "from/to" are [y, height] in px of each shifted element.
+
+== Lighthouse before the fix (performance score, CLS)
+services  desktop  77  CLS 0.687      mobile  85  CLS 0.299
+incidents desktop  85  CLS 0.296      mobile  95
+incident  desktop  79  CLS 0.501      mobile  97
+
+== Shift sources before the fix
+1280 index.html     CLS 0.691
+  panel filters      from [198,206] to [279,206]   <- pushed 81 px by the stats row filling in
+  results            from [423,36]  to [504,396]
+  app-footer         from [507,70]  to off-screen
+375  index.html     CLS 0.134
+  panel filters      from [323,408] to [517,295]
+1280 services.html  CLS 0.194
+  panel (response times) from [254,162] to off-screen   <- empty panel pushed down by the cards
+  app-footer         from [460,70]  to off-screen
+375  services.html  CLS 0.302
+1280 incident.html  CLS 0.047      app-footer from [418,70] to off-screen
+375  incident.html  CLS 0.086      app-footer from [459,70] to off-screen
+
+== Causes
+1. The stats row was an empty <ul> in the HTML and was filled after the API call.
+2. The Services "Response times" panel was visible while empty, then pushed down.
+3. The footer sat right under the short loading state and jumped when content arrived.
+
+== Fix
+1. index.html and services.html ship the four stat cards with their labels and a
+   "–" value, so the row has its final size from the first paint.
+2. The response-times panel is hidden until the services have loaded.
+3. .page has min-height: 100dvh, so the footer always starts below the fold.
+
+== Shift sources after the fix (same method)
+1280 services.html CLS 0.001   1280 index.html CLS 0.001
+1280 incident.html CLS 0.001   1280 report.html CLS 0.001
+375  services.html CLS 0.000   375  index.html CLS 0.000
+375  incident.html CLS 0.000   375  report.html CLS 0.000
+(the 0.001 is the user menu filling in its name, same box size)
+
+== Lighthouse after the fix: evidence/lighthouse/m5-*.report.html
+performance 98-100, accessibility 100, best practices 100 (login 96: the
+deliberate 401 from the "already signed in?" probe), SEO 100 on every page.

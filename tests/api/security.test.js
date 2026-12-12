@@ -115,6 +115,38 @@ describe('session cookie attributes and fixation defense', () => {
     assert.match(cookie, /Path=\//);
   });
 
+  test('cookie is Secure only when secureCookie is on, behind an HTTPS proxy (defect M4-3)', async (t) => {
+    const { db, app } = await setup();
+    t.after(() => closeDb(db));
+    const local = await request(app)
+      .post('/api/auth/login')
+      .send({ username: 'sara', password: PASSWORD });
+    assert.doesNotMatch((local.headers['set-cookie'] ?? []).join('; '), /Secure/);
+
+    const secureApp = createApp({
+      db,
+      sessionSecret: SECRET,
+      logger: createLogger({ level: 'silent' }),
+      now: () => NOW,
+      secureCookie: true,
+    });
+    const proxied = await request(secureApp)
+      .post('/api/auth/login')
+      .set('X-Forwarded-Proto', 'https')
+      .send({ username: 'sara', password: PASSWORD });
+    assert.equal(proxied.status, 200);
+    assert.match((proxied.headers['set-cookie'] ?? []).join('; '), /Secure/);
+  });
+
+  test('the app exposes its session store so expired rows can be pruned (defect M4-2)', async (t) => {
+    const { db, app } = await setup();
+    t.after(() => closeDb(db));
+    await request(app).post('/api/auth/login').send({ username: 'sara', password: PASSWORD });
+    db.prepare('UPDATE sessions SET expired = ?').run(Date.now() - 1000);
+    assert.equal(app.locals.sessionStore.pruneExpired(), 1);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM sessions').get().n, 0);
+  });
+
   test('repeated login rotates the session id and invalidates the old one', async (t) => {
     const { db, app } = await setup();
     t.after(() => closeDb(db));

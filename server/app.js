@@ -83,9 +83,16 @@ export function createApp({
   // when the database is unavailable.
   app.use(createHealthRouter(db));
 
+  // Behind an HTTPS proxy, trust its X-Forwarded-Proto so Express knows the
+  // request was secure and will send the Secure cookie (defect M4-3).
+  if (secureCookie) app.set('trust proxy', 1);
+
+  const sessionStore = new SqliteSessionStore({ db });
+  app.locals.sessionStore = sessionStore; // server/index.js prunes it (M4-2)
+
   app.use(
     session({
-      store: new SqliteSessionStore({ db }),
+      store: sessionStore,
       name: 'sre.sid',
       secret: sessionSecret,
       resave: false,

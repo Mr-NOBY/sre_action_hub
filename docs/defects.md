@@ -1,16 +1,17 @@
 # Defect register and next actions
 
-Defects found up to M4, with the work queued for M5. Severity is the impact on the milestone journeys and operability, not a CVSS score.
+Every defect found from M2 to the M5 release, how it was found, and how it was closed. None are open at `v1.0.0`; the remaining limitations are listed at the end. Severity is the impact on the milestone journeys and operability, not a CVSS score.
 
-| ID   | Severity | Category            | Summary                                                                                          | Status    |
-| ---- | -------- | ------------------- | ------------------------------------------------------------------------------------------------ | --------- |
-| M2-1 | High     | Correctness (fixed) | Service `<select>` lists rendered empty; J2 blocked                                              | Closed    |
-| M4-1 | Low      | Accessibility       | Incident page does not move focus to the `<h1>` on initial load                                  | Open — M5 |
-| M4-2 | Low      | Operability         | Expired sessions are only pruned lazily; no periodic cleanup                                     | Open — M5 |
-| M4-3 | Low      | Security hardening  | Session cookie is not `Secure` (local HTTP); HTTPS deployment needs proxy + secure-cookie config | Open — M5 |
-| M4-4 | Low      | API contract        | JSON bodies over the 64kb limit return 500 instead of 413                                        | Closed    |
-| M4-5 | Low      | API contract        | Non-UTF-8 request bodies return 500 instead of 415                                               | Closed    |
-| M4-6 | Medium   | Operability         | The 500 error log line has no `requestId`, so a user's reference id can't find the stack trace   | Closed    |
+| ID   | Severity | Category            | Summary                                                                                          | Status |
+| ---- | -------- | ------------------- | ------------------------------------------------------------------------------------------------ | ------ |
+| M2-1 | High     | Correctness (fixed) | Service `<select>` lists rendered empty; J2 blocked                                              | Closed |
+| M4-1 | Low      | Accessibility       | Incident page does not move focus to the `<h1>` on initial load                                  | Closed |
+| M4-2 | Low      | Operability         | Expired sessions are only pruned lazily; no periodic cleanup                                     | Closed |
+| M4-3 | Low      | Security hardening  | Session cookie is not `Secure` (local HTTP); HTTPS deployment needs proxy + secure-cookie config | Closed |
+| M4-4 | Low      | API contract        | JSON bodies over the 64kb limit return 500 instead of 413                                        | Closed |
+| M4-5 | Low      | API contract        | Non-UTF-8 request bodies return 500 instead of 415                                               | Closed |
+| M4-6 | Medium   | Operability         | The 500 error log line has no `requestId`, so a user's reference id can't find the stack trace   | Closed |
+| M5-1 | Medium   | UX / performance    | Content jumped when data arrived (CLS up to 0.69); Lighthouse performance 77–85 on desktop       | Closed |
 
 ## Closed
 
@@ -32,22 +33,22 @@ Defects found up to M4, with the work queued for M5. Severity is the impact on t
 - **Fix:** the final error handler in `server/app.js` logs `{ err, requestId }`.
 - **Evidence:** `tests/api/api.test.js` › _a 500 error log line carries the same requestId the client sees_ forces a 500 (database closed after sign-in) and checks that the error line's `requestId` equals the response's, and that it holds the stack.
 
-## Open — planned for M5
+### M4-1, M4-2, M4-3: closed in M5
 
-### M4-1: incident detail page does not move focus to the heading on initial load (Low / Accessibility)
+- **M4-1, focus on the incident page.** `public/js/events/incident.js` now focuses the `<h1>` after the first successful load, but only if focus is still on `<body>`, so it never pulls focus from someone who has already tabbed into the navigation. Reloads after a 409 don't move focus. Test: the J1 e2e test asserts the heading is focused (it fails on the old code).
+- **M4-2, expired sessions.** `createApp()` exposes its store as `app.locals.sessionStore`, and `server/index.js` calls `pruneExpired()` every hour (timer `unref()`'d, cleared on shutdown, errors logged). The lazy delete in `get()` stays as a backstop. Test: `tests/api/security.test.js` › _the app exposes its session store so expired rows can be pruned_.
+- **M4-3, Secure cookie.** `COOKIE_SECURE=true` in `.env` turns on the `Secure` flag and makes Express trust the proxy's `X-Forwarded-Proto`. It stays `false` for local HTTP. Test: `tests/api/security.test.js` › _cookie is Secure only when secureCookie is on, behind an HTTPS proxy_.
 
-- **Where:** `public/js/events/incident.js` — `submitStatus()` focuses `[data-focus-target="incident"]` (the `<h1>`) after a successful status update, but `load()` never moves focus there after the initial render.
-- **Effect:** Keyboard and screen-reader users land at the top of the detail page with focus on `<body>`; this differs from [state-plan.md §8](state-plan.md) rendering rule 3 ("Focus is moved deliberately: … to the `<h1>` after the incident page loads").
-- **Next action (M5):** Move focus to `<h1 data-focus-target="incident">` when the initial `load()` succeeds (without stealing focus on background reloads such as the 409 path), and add a Playwright assertion that `document.activeElement` is the heading after opening an incident.
+### M5-1: content jumped when data arrived (Medium / UX and performance)
 
-### M4-2: expired sessions are pruned only lazily, with no periodic cleanup (Low / Operability)
+- **Found:** by Lighthouse during M5. Desktop performance was 77–85 although load times were fast (LCP 0.4–0.5 s, no blocking time). The cause was cumulative layout shift: 0.69 on Services, 0.50 on an incident and 0.30 on Incidents, where under 0.1 counts as good.
+- **Cause:** the PerformanceObserver trace showed three sources. The stats row was an empty `<ul>` filled after the API call, pushing the page down 81 px. The empty "Response times" panel was visible and then pushed down by the service cards. The footer jumped when content arrived.
+- **Fix:** the stat cards ship in the HTML with their labels and a "–" value, the response-times panel stays hidden until data arrives, and `.page` is at least one screen tall so the footer starts below the fold.
+- **Evidence:** before and after shift traces in [`evidence/diagnosis/m5-layout-shift.txt`](../evidence/diagnosis/m5-layout-shift.txt). CLS is now 0.000–0.001 on every page, and Lighthouse performance is 98–100 ([`evidence/lighthouse/`](../evidence/lighthouse/)).
 
-- **Where:** `SqliteSessionStore.pruneExpired()` in `server/db/session-store.js` has no caller; expiry is handled lazily — `get()` deletes an expired row only when that sid is next presented. Nothing in `server/index.js` schedules cleanup.
-- **Effect:** Abandoned session rows accumulate in the `sessions` table until their sid is seen again; growth is slow (one row per sign-in) but unbounded on a long-lived deployment.
-- **Next action (M5):** Call `pruneExpired()` on a periodic timer in `server/index.js` (e.g. hourly, `timer.unref()`, cleared on shutdown) and keep the lazy per-sid deletion as a backstop.
+## Known limitations (not defects)
 
-### M4-3: session cookie is not `Secure` for local HTTP (Low / Security hardening)
-
-- **Where:** `server/index.js` passes `secureCookie: false` to `createApp()` ("local HTTP server"); the cookie is still `HttpOnly` + `SameSite=Lax` (`server/app.js`).
-- **Effect:** Correct for the local HTTP setup, but an HTTPS deployment behind a proxy would send the session cookie over plain HTTP if the flag were left off.
-- **Next action (M5):** For HTTPS deployments, configure `trust proxy` and `secureCookie: true` (ideally via environment, e.g. `COOKIE_SECURE=true`) so the cookie is only sent over HTTPS, keeping `false` as the local-development default. Document the setting in [security.md](security.md).
+- **No pagination.** `GET /api/incidents` returns every match. That's fine for a team-sized data set but would need paging for thousands of incidents.
+- **Single process.** Sessions and data live in one SQLite file, so the app runs as one Node process. That fits the course's local-run requirement, not horizontal scaling.
+- **Lighthouse "errors in console" on the sign-in page.** The page asks `GET /api/auth/me` whether you're already signed in; a 401 is the expected answer, and Chrome logs it. Best practices scores 96 there and 100 everywhere else.
+- **Chrome and Firefox are tested.** Safari (WebKit) is not part of the e2e suite.

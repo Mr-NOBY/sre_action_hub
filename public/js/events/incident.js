@@ -22,11 +22,18 @@ export function initIncidentPage({ store, api }) {
   const patchStatusForm = (patch) =>
     store.setState((state) => ({ statusForm: { ...state.statusForm, ...patch } }));
 
-  async function load() {
+  async function load({ initial = false } = {}) {
     store.setState({ request: LOADING });
     try {
       const incident = await api.getIncident(id);
       store.setState({ selected: incident, request: IDLE });
+      // M4-1: the content arrives after the page has loaded, so tell keyboard and
+      // screen-reader users it is ready by focusing the heading. Only on the first
+      // load, and only if they haven't already moved focus (e.g. into the nav).
+      const untouched = !document.activeElement || document.activeElement === document.body;
+      if (initial && untouched) {
+        document.querySelector('[data-focus-target="incident"]')?.focus();
+      }
     } catch (error) {
       store.setState({ request: { status: 'error', error: toErrorState(error) } });
     }
@@ -103,5 +110,5 @@ export function initIncidentPage({ store, api }) {
     });
     return;
   }
-  load();
+  load({ initial: true });
 }

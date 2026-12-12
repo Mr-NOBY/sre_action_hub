@@ -70,7 +70,22 @@
 
       <section aria-labelledby="summary-heading">
         <h2 id="summary-heading" class="visually-hidden">Summary</h2>
-        <ul class="stats" role="list" data-region="stats"></ul>
+        <!-- Placeholders with the final size, so filling in the numbers doesn't move the page (CLS). -->
+        <ul class="stats" role="list" data-region="stats">
+          <li class="stat">
+            <span class="stat__value">–</span><span class="stat__label">Open incidents</span>
+          </li>
+          <li class="stat">
+            <span class="stat__value">–</span><span class="stat__label">Open SEV1</span>
+          </li>
+          <li class="stat">
+            <span class="stat__value">–</span><span class="stat__label">Not yet acknowledged</span>
+          </li>
+          <li class="stat">
+            <span class="stat__value">–</span
+            ><span class="stat__label">Resolved in last 7 days</span>
+          </li>
+        </ul>
       </section>
 
       <section class="panel filters" aria-labelledby="filters-heading">

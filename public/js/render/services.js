@@ -15,6 +15,8 @@ export function renderServicesPage(state, prev) {
     request.status === 'error' ? errorCallout(request.error, { retry: true }) : '',
   );
 
+  // Shown only with data: an empty panel would be pushed down as the cards arrive.
+  region('response-panel').hidden = !loaded;
   if (!loaded) {
     setChildren(
       region('service-grid'),

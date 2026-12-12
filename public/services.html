@@ -68,7 +68,21 @@
 
       <section aria-labelledby="summary-heading">
         <h2 id="summary-heading" class="visually-hidden">Summary</h2>
-        <ul class="stats" role="list" data-region="stats"></ul>
+        <!-- Placeholders with the final size, so filling in the numbers doesn't move the page (CLS). -->
+        <ul class="stats" role="list" data-region="stats">
+          <li class="stat">
+            <span class="stat__value">–</span><span class="stat__label">Operational</span>
+          </li>
+          <li class="stat">
+            <span class="stat__value">–</span><span class="stat__label">Degraded</span>
+          </li>
+          <li class="stat">
+            <span class="stat__value">–</span><span class="stat__label">Partial outage</span>
+          </li>
+          <li class="stat">
+            <span class="stat__value">–</span><span class="stat__label">Major outage</span>
+          </li>
+        </ul>
       </section>
 
       <section aria-labelledby="catalogue-heading">
@@ -77,7 +91,7 @@
         <ul class="service-grid" role="list" data-region="service-grid" aria-busy="true"></ul>
       </section>
 
-      <section class="panel" aria-labelledby="response-heading">
+      <section class="panel" aria-labelledby="response-heading" data-region="response-panel" hidden>
         <h2 id="response-heading">Response times</h2>
         <div class="table-wrap">
           <table class="data-table">

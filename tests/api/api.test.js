@@ -474,6 +474,57 @@ describe('J2: create', () => {
     assert.ok(res.body.requestId);
     assert.equal(res.headers['x-request-id'], res.body.requestId);
   });
+
+  test('413 payload_too_large for a body over the 64kb limit (defect M4-4)', async (t) => {
+    const { db, app } = await setup();
+    t.after(() => closeDb(db));
+    const agent = await signIn(app, 'sara');
+    const res = await agent
+      .post('/api/incidents')
+      .set('Content-Type', 'application/json')
+      .send(JSON.stringify({ ...REPORT, impact: 'x'.repeat(70_000) }));
+    assert.equal(res.status, 413);
+    assert.equal(res.body.error.code, 'payload_too_large');
+    assert.equal(res.headers['x-request-id'], res.body.requestId);
+  });
+
+  test('415 unsupported_media_type for a non-UTF-8 charset (defect M4-5)', async (t) => {
+    const { db, app } = await setup();
+    t.after(() => closeDb(db));
+    const agent = await signIn(app, 'sara');
+    const res = await agent
+      .post('/api/incidents')
+      .set('Content-Type', 'application/json; charset=latin9')
+      .send(JSON.stringify(REPORT));
+    assert.equal(res.status, 415);
+    assert.equal(res.body.error.code, 'unsupported_media_type');
+    assert.equal(res.headers['x-request-id'], res.body.requestId);
+  });
+
+  test('a 500 error log line carries the same requestId the client sees (defect M4-6)', async (t) => {
+    const lines = [];
+    const destination = new Writable({
+      write(chunk, _encoding, callback) {
+        lines.push(...chunk.toString().split('\n').filter(Boolean));
+        callback();
+      },
+    });
+    t.after(() => destination.end());
+    const { db, app } = await setup({ logger: createLogger({ destination, level: 'info' }) });
+    t.after(() => closeDb(db));
+    const agent = await signIn(app, 'sara');
+
+    db.close(); // the session lookup now throws, which is an unexpected server failure
+    const res = await agent.get('/api/incidents');
+    await new Promise((resolve) => setImmediate(resolve));
+
+    assert.equal(res.status, 500);
+    assert.equal(res.body.error.code, 'internal_error');
+    const errorLine = lines.map((line) => JSON.parse(line)).find((l) => l.level === 50);
+    assert.ok(errorLine, 'an error-level log line was written');
+    assert.equal(errorLine.requestId, res.body.requestId, 'stack trace is findable by request id');
+    assert.ok(errorLine.err?.stack, 'the line includes the stack trace');
+  });
 });
 
 describe('J3: status changes', () => {

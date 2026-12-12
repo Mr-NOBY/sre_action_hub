@@ -1,6 +1,6 @@
 /**
  * Seeds the SQLite database with the demo teams, services, users and
- * incidents (the same data as the M2 mock in public/js/mock/data.js).
+ * incidents (the same data the M2 in-browser mock used; see tag m2).
  * Timestamps are relative to `now` and stored as ISO-8601 UTC strings
  * ending in `Z` (D2, see docs/decisions.md).
  */

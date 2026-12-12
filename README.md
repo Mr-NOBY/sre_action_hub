@@ -82,20 +82,20 @@ npm start              # Express + SQLite server at http://localhost:3000
 
 Open <http://localhost:3000> and sign in as `sara` (reporter) or `omar` (Payments responder) with the `SEED_PASSWORD` from `.env` (`demo` in local demo setups). Incidents and sessions persist in the SQLite database (`DATABASE_PATH`, `./data/sre-alert-hub.db` by default) across restarts; re-run `npm run db:reset` to reseed the demo data.
 
-| Command                    | What it does                                                                                                                  |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `npm run db:reset`         | Initializes the SQLite schema and seeds demo teams, services, users and incidents from `.env`                                 |
-| `npm start`                | Starts the Express + SQLite server at <http://localhost:3000> (serves the API and `public/`; see [docs/api.md](docs/api.md))  |
-| `npm test`                 | Unit tests plus the Supertest API tests                                                                                       |
-| `npm run test:api`         | Supertest API tests, including the restart-persistence test                                                                   |
-| `npm run test:e2e`         | Playwright E2E regression and accessibility (axe) journeys against a real spawned server                                      |
-| `npm run capture:m3`       | Captures M3 HTTP, validation, SQLite persistence and browser E2E evidence against a real spawned server                       |
-| `npm run capture:m4`       | Captures M4 security verification (Helmet, session, rate limit, SQLi, RBAC, ESLint guard) and the both-409 diagnosis evidence |
-| `npm run lint`             | ESLint, including the bans on HTML-writing DOM calls and on raw `replaceChildren`                                             |
-| `npm run format:check`     | Prettier check                                                                                                                |
-| `npm run check:contrast`   | Every text/background colour pair in both themes against WCAG AA (4.5:1)                                                      |
-| `npm run capture:ui -- m1` | The M1 static screenshots (static pages only)                                                                                 |
-| `npm run build:icons`      | Regenerates `public/css/icons.css` from `public/img/icons/*.svg`                                                              |
+| Command                    | What it does                                                                                                                                      |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run db:reset`         | Initializes the SQLite schema and seeds demo teams, services, users and incidents from `.env`                                                     |
+| `npm start`                | Starts the Express + SQLite server at <http://localhost:3000> (serves the API and `public/`; see [docs/api.md](docs/api.md))                      |
+| `npm test`                 | Unit tests plus the Supertest API tests                                                                                                           |
+| `npm run test:api`         | Supertest API tests, including the restart-persistence test                                                                                       |
+| `npm run test:e2e`         | Playwright E2E and axe journeys in Chrome and Firefox at 375/1280 px, against a real spawned server (first run: `npx playwright install firefox`) |
+| `npm run capture:m3`       | Captures M3 HTTP, validation, SQLite persistence and browser E2E evidence against a real spawned server                                           |
+| `npm run capture:m4`       | Captures M4 security verification (Helmet, session, rate limit, SQLi, RBAC, ESLint guard) and the both-409 diagnosis evidence                     |
+| `npm run lint`             | ESLint, including the bans on HTML-writing DOM calls and on raw `replaceChildren`                                                                 |
+| `npm run format:check`     | Prettier check                                                                                                                                    |
+| `npm run check:contrast`   | Every text/background colour pair in both themes against WCAG AA (4.5:1)                                                                          |
+| `npm run capture:ui -- m1` | The M1 static screenshots (static pages only)                                                                                                     |
+| `npm run build:icons`      | Regenerates `public/css/icons.css` from `public/img/icons/*.svg`                                                                                  |
 
 `npm run capture:m3` spawns its own `server/index.js` against a temporary seeded SQLite file on a free port, so it needs no running server — just `npm install` and a local Chrome for Playwright.
 

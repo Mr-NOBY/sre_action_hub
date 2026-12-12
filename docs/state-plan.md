@@ -21,7 +21,7 @@ All client code lives in `public/js/` as ES modules. Each page loads `main.js`, 
 | `main.js`     | Checks the session, wires the user menu and toasts, starts the page, sets `body[data-ready]`                                              | no                 | through `api.js`      |
 | `mock/*.js`   | **M2 only.** In-browser backend with the same HTTP contract as the M3 server. Deleted in M3                                               | no                 | —                     |
 
-`rules.js`, `derive.js`, `url.js`, `format.js` and the mock backend have no browser dependencies, so `tests/unit/` runs them directly with `node:test`.
+`rules.js`, `derive.js`, `url.js` and `format.js` have no browser dependencies, so `tests/unit/` runs them directly with `node:test`. The M2 mock backend had its own contract tests; from M3 the same contract is pinned against the real server by `tests/api/api.test.js`.
 
 ### Rendering only what changed
 

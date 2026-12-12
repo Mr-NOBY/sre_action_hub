@@ -8,13 +8,29 @@ Defects found up to M4, with the work queued for M5. Severity is the impact on t
 | M4-1 | Low      | Accessibility       | Incident page does not move focus to the `<h1>` on initial load                                  | Open — M5 |
 | M4-2 | Low      | Operability         | Expired sessions are only pruned lazily; no periodic cleanup                                     | Open — M5 |
 | M4-3 | Low      | Security hardening  | Session cookie is not `Secure` (local HTTP); HTTPS deployment needs proxy + secure-cookie config | Open — M5 |
-| M4-4 | Low      | API contract        | JSON bodies over the 64kb limit return 500 instead of 413                                        | Open — M5 |
+| M4-4 | Low      | API contract        | JSON bodies over the 64kb limit return 500 instead of 413                                        | Closed    |
+| M4-5 | Low      | API contract        | Non-UTF-8 request bodies return 500 instead of 415                                               | Closed    |
+| M4-6 | Medium   | Operability         | The 500 error log line has no `requestId`, so a user's reference id can't find the stack trace   | Closed    |
 
 ## Closed
 
 ### M2-1: service lists are empty, so no incident can be reported (High — fixed in M2)
 
 `Element.replaceChildren()` does not flatten array arguments, so both service selects collapsed to a single `"[object HTMLOptGroupElement],…"` text node and rendered empty. Fixed by routing every DOM replacement through `setChildren()` (which flattens like `h()`), banning raw `replaceChildren` in `public/js/**` via ESLint, removing the hard-coded fallback `<option>`s, and adding Playwright regression assertions (3 optgroups / 9 options in both selects). Full diagnosis: [diagnosis/m2-defect.md](diagnosis/m2-defect.md). Regression coverage now lives in `tests/e2e/journeys.spec.js`.
+
+### M4-4 and M4-5: client body errors were reported as 500 (Low / API contract — fixed after M4)
+
+- **Found:** M4-4 by the M4 security pass; M4-5 during the M4 verification review, by sending `Content-Type: application/json; charset=latin9`.
+- **Cause:** `express.json()` rejects bad bodies with errors that already carry a 4xx status (`entity.too.large` 413, `charset.unsupported` / `encoding.unsupported` 415, `request.aborted` 400). The JSON error middleware in `server/app.js` handled only `entity.parse.failed`, so the rest reached the generic handler and became `500 internal_error`. For an SRE tool this matters: a client mistake was counted as a server failure.
+- **Fix:** a `BODY_ERRORS` table in `server/app.js` maps each body-parser error type to its status and a stable `code` in the standard envelope. The error table in [api.md](api.md) now lists 413 and 415.
+- **Evidence:** `tests/api/api.test.js` › _413 payload_too_large…_ and _415 unsupported_media_type…_. Both fail on the code before the fix and pass after it.
+
+### M4-6: a 500's reference id did not lead to its stack trace (Medium / Operability — fixed after M4)
+
+- **Found:** during the M4 verification review. A deliberately triggered 500 wrote two log lines: the access line (with `requestId`, `status: 500`) and the error line with the stack trace, which had only `msg: "unhandled error"`.
+- **Effect:** the UI shows the user `Reference: <requestId>`. Searching the logs for it found the access line, which confirms a 500 but not its cause. Matching the stack trace needed timestamps, which is ambiguous when several requests fail at once. This contradicted the claim in [security.md](security.md) and the correlation method of [the M4 diagnosis](diagnosis/m4-insufficient-evidence.md).
+- **Fix:** the final error handler in `server/app.js` logs `{ err, requestId }`.
+- **Evidence:** `tests/api/api.test.js` › _a 500 error log line carries the same requestId the client sees_ forces a 500 (database closed after sign-in) and checks that the error line's `requestId` equals the response's, and that it holds the stack.
 
 ## Open — planned for M5
 
@@ -35,9 +51,3 @@ Defects found up to M4, with the work queued for M5. Severity is the impact on t
 - **Where:** `server/index.js` passes `secureCookie: false` to `createApp()` ("local HTTP server"); the cookie is still `HttpOnly` + `SameSite=Lax` (`server/app.js`).
 - **Effect:** Correct for the local HTTP setup, but an HTTPS deployment behind a proxy would send the session cookie over plain HTTP if the flag were left off.
 - **Next action (M5):** For HTTPS deployments, configure `trust proxy` and `secureCookie: true` (ideally via environment, e.g. `COOKIE_SECURE=true`) so the cookie is only sent over HTTPS, keeping `false` as the local-development default. Document the setting in [security.md](security.md).
-
-### M4-4: over-limit JSON bodies fall through to 500 instead of 413 (Low / API contract)
-
-- **Where:** `server/app.js` — `express.json({ limit: '64kb' })`; the JSON error handler maps only parse failures (`entity.parse.failed`) to 400, so `entity.too.large` errors fall through to the generic 500 `internal_error` handler (verified: a >64kb body returns 500 today).
-- **Effect:** Clients sending an over-limit body get a misleading 500 ("Something went wrong on our side") instead of a client-error status; the contract in [api.md](api.md) has no 413 case.
-- **Next action (M5):** Handle `entity.too.large` in the JSON error middleware and return **413 Payload Too Large** in the standard error envelope (with `requestId`), add an API test pinning it, and add the row to the error-code table in `docs/api.md`.

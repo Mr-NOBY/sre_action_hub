@@ -1,6 +1,6 @@
 # API contract
 
-This is the complete REST contract for the SRE Alert Hub server (M3). It matches the M2 mock backend in `public/js/mock/server.js` (same routes, status codes, error JSON and request ids — pinned by `tests/unit/mock-api.test.js`), the rules in `public/js/rules.js`, and decisions D1–D6 in [decisions.md](decisions.md). The M3 Express server implements exactly this contract against the SQLite database seeded by `server/db/seed.js`.
+This is the complete REST contract for the SRE Alert Hub server (M3). It keeps the contract of the M2 in-browser mock (deleted in M3; see tag `m2`), is pinned by `tests/api/api.test.js`, and follows the rules in `public/js/rules.js`, and decisions D1–D6 in [decisions.md](decisions.md). The M3 Express server implements exactly this contract against the SQLite database seeded by `server/db/seed.js`.
 
 ## Base rules
 
@@ -27,19 +27,22 @@ This is the complete REST contract for the SRE Alert Hub server (M3). It matches
 
 ### Error codes
 
-| HTTP | `code`                | Where                                                                                                |
-| ---- | --------------------- | ---------------------------------------------------------------------------------------------------- |
-| 400  | `validation_failed`   | Login with a missing username/password; invalid incident report or status-change body (see `fields`) |
-| 400  | `invalid_query`       | Invalid `GET /api/incidents` filter/sort parameters (see `fields`)                                   |
-| 401  | `unauthenticated`     | No valid session cookie on a protected endpoint                                                      |
-| 401  | `invalid_credentials` | Login with an unknown username or wrong password                                                     |
-| 403  | `forbidden`           | The signed-in user may not do this (not the reporter; not a responder; responder on another team)    |
-| 404  | `not_found`           | Unknown incident id, a non-integer incident id, or an unknown route                                  |
-| 409  | `not_editable`        | Reporter edit/withdraw after the incident has left `Triggered`                                       |
-| 409  | `stale_status`        | `expectedStatus` no longer matches the stored status (D5)                                            |
-| 409  | `invalid_transition`  | The requested status change is not an allowed D1 transition                                          |
-| 429  | `rate_limited`        | Too many login attempts in a short window                                                            |
-| 500  | `internal_error`      | Unexpected server failure                                                                            |
+| HTTP | `code`                   | Where                                                                                                |
+| ---- | ------------------------ | ---------------------------------------------------------------------------------------------------- |
+| 400  | `validation_failed`      | Login with a missing username/password; invalid incident report or status-change body (see `fields`) |
+| 400  | `invalid_query`          | Invalid `GET /api/incidents` filter/sort parameters (see `fields`)                                   |
+| 401  | `unauthenticated`        | No valid session cookie on a protected endpoint                                                      |
+| 401  | `invalid_credentials`    | Login with an unknown username or wrong password                                                     |
+| 403  | `forbidden`              | The signed-in user may not do this (not the reporter; not a responder; responder on another team)    |
+| 404  | `not_found`              | Unknown incident id, a non-integer incident id, or an unknown route                                  |
+| 409  | `not_editable`           | Reporter edit/withdraw after the incident has left `Triggered`                                       |
+| 409  | `stale_status`           | `expectedStatus` no longer matches the stored status (D5)                                            |
+| 409  | `invalid_transition`     | The requested status change is not an allowed D1 transition                                          |
+| 413  | `payload_too_large`      | A JSON request body over the 64kb limit                                                              |
+| 415  | `unsupported_media_type` | A request body in a charset other than UTF-8, or with an unsupported `Content-Encoding`              |
+| 429  | `rate_limited`           | Too many login attempts in a short window                                                            |
+| 400  | `request_aborted`        | The client closed the connection before the request body arrived                                     |
+| 500  | `internal_error`         | Unexpected server failure                                                                            |
 
 ## Object shapes
 

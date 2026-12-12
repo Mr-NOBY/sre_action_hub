@@ -4,7 +4,7 @@ A ServiceHub for incident reporting and response, built for CSE362c / CSE5531 (F
 
 Engineers and support staff report incidents that affect an internal service (for example an API returning errors or a slow login page). On-call responders from the team that owns the service acknowledge, mitigate and resolve them. The system keeps a timestamped timeline of each incident and derives every service's current status and its mean time to acknowledge (MTTA) and mean time to resolve (MTTR).
 
-> **Status:** M2 (working client). Every journey works in the browser against an in-browser mock of the API; the real server and SQLite arrive in M3. See [Milestones](#milestones).
+> **Status:** M3 (Express REST API + SQLite persistence). All three user journeys (J1–J3) run end-to-end against the real server; the M2 in-browser mock (`public/js/mock/`) has been removed. See [Milestones](#milestones) and the [API contract](docs/api.md).
 
 ## Team
 
@@ -75,31 +75,27 @@ Prerequisites: Node.js 22 or later, and npm.
 git clone https://github.com/Mr-NOBY/sre_action_hub.git
 cd sre_action_hub
 npm install
-cp .env.example .env   # then replace the dummy values
-npm run lint
+cp .env.example .env   # then set SESSION_SECRET and SEED_PASSWORD
+npm run db:reset       # initializes the SQLite schema and seeds demo data from .env
+npm start              # Express + SQLite server at http://localhost:3000
 ```
 
-### Running the M2 client
+Open <http://localhost:3000> and sign in as `sara` (reporter) or `omar` (Payments responder) with the `SEED_PASSWORD` from `.env` (`demo` in local demo setups). Incidents and sessions persist in the SQLite database (`DATABASE_PATH`, `./data/sre-alert-hub.db` by default) across restarts; re-run `npm run db:reset` to reseed the demo data.
 
-Browsers don't load ES modules from `file://`, so serve `public/` over HTTP:
+| Command                    | What it does                                                                                                                 |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `npm run db:reset`         | Initializes the SQLite schema and seeds demo teams, services, users and incidents from `.env`                                |
+| `npm start`                | Starts the Express + SQLite server at <http://localhost:3000> (serves the API and `public/`; see [docs/api.md](docs/api.md)) |
+| `npm test`                 | Unit tests plus the Supertest API tests                                                                                      |
+| `npm run test:api`         | Supertest API tests, including the restart-persistence test                                                                  |
+| `npm run capture:m3`       | Captures M3 HTTP, validation, SQLite persistence and browser E2E evidence against a real spawned server                      |
+| `npm run lint`             | ESLint, including the bans on HTML-writing DOM calls and on raw `replaceChildren`                                            |
+| `npm run format:check`     | Prettier check                                                                                                               |
+| `npm run check:contrast`   | Every text/background colour pair in both themes against WCAG AA (4.5:1)                                                     |
+| `npm run capture:ui -- m1` | The M1 static screenshots (static pages only)                                                                                |
+| `npm run build:icons`      | Regenerates `public/css/icons.css` from `public/img/icons/*.svg`                                                             |
 
-```bash
-npm run serve:static     # http://localhost:5173
-```
-
-Sign in as `sara` (reporter) or `omar` (Payments responder) with the password `demo`. Data lives in the tab's `sessionStorage` and resets when the tab closes; the mock is replaced by the real API in M3.
-
-| Command                    | What it does                                                                                              |
-| -------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `npm test`                 | Unit tests: shared business rules, derived values, URL handling and the mock API contract                 |
-| `npm run lint`             | ESLint, including the bans on HTML-writing DOM calls and on raw `replaceChildren`                         |
-| `npm run format:check`     | Prettier check                                                                                            |
-| `npm run check:contrast`   | Every text/background colour pair in both themes against WCAG AA (4.5:1)                                  |
-| `npm run capture:m2`       | Drives J1–J3 in Chrome at 375 px and 1280 px, saving screenshots and an axe report (needs `serve:static`) |
-| `npm run capture:ui -- m1` | The M1 static screenshots (static pages only)                                                             |
-| `npm run build:icons`      | Regenerates `public/css/icons.css` from `public/img/icons/*.svg`                                          |
-
-Run, seed and test commands are added in the milestones where they first work.
+`npm run capture:m3` spawns its own `server/index.js` against a temporary seeded SQLite file on a free port, so it needs no running server — just `npm install` and a local Chrome for Playwright.
 
 ## Repository layout
 
@@ -123,5 +119,6 @@ tests/       unit, API and end-to-end tests
 - [Project proposal](docs/proposal.md)
 - [Design decisions](docs/decisions.md)
 - [Interaction and state plan](docs/state-plan.md)
+- [API contract](docs/api.md)
 - [Defect M2-1 diagnosis](docs/diagnosis/m2-defect.md)
 - [Evidence index](evidence/README.md)

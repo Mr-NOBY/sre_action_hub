@@ -3,10 +3,9 @@
  * response body or rejects with an ApiError carrying the HTTP status, the
  * error code, field messages and the request id.
  *
- * M2: requests go to the in-browser mock (mock/server.js), which speaks the
- * same HTTP contract as the real server. M3 replaces `transport` with fetch().
+ * Requests go to the real Express server over fetch() (same origin, session
+ * cookie credentials). See docs/api.md for the HTTP contract.
  */
-import { createMockServer } from './mock/server.js';
 import { localDayEndIso, localDayStartIso } from './format.js';
 
 export class ApiError extends Error {
@@ -20,8 +19,31 @@ export class ApiError extends Error {
   }
 }
 
-const mock = createMockServer();
-const transport = (method, path, body) => mock.request(method, path, body);
+async function transport(method, path, body) {
+  const headers = { Accept: 'application/json' };
+  const options = { method, credentials: 'same-origin', headers };
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+    options.body = JSON.stringify(body);
+  }
+  const res = await fetch(path, options);
+  let responseBody = null;
+  if (res.status !== 204) {
+    const text = await res.text();
+    if (text) {
+      try {
+        responseBody = JSON.parse(text);
+      } catch {
+        responseBody = null;
+      }
+    }
+  }
+  return {
+    status: res.status,
+    headers: { 'x-request-id': res.headers.get('x-request-id') },
+    body: responseBody,
+  };
+}
 
 async function request(method, path, body) {
   let response;

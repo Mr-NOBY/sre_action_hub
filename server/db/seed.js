@@ -1,12 +1,15 @@
 /**
- * Demo data for the M2 mock backend. Timestamps are relative to `now`, so
- * "open for" times look realistic whenever the demo runs. In M3 the same
- * teams, services, people and incidents come from server/db/seed.js.
+ * Seeds the SQLite database with the demo teams, services, users and
+ * incidents (the same data as the M2 mock in public/js/mock/data.js).
+ * Timestamps are relative to `now` and stored as ISO-8601 UTC strings
+ * ending in `Z` (D2, see docs/decisions.md).
  */
+import bcrypt from 'bcrypt';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { openDatabase, initSchema } from './index.js';
 
 const MINUTE = 60_000;
-
-export const MOCK_PASSWORD = 'demo';
 
 const TEAMS = [
   { slug: 'payments', name: 'Payments' },
@@ -181,85 +184,212 @@ const INCIDENTS = [
   },
 ];
 
-/** Builds a fresh mock database with timestamps relative to `now`. */
-export function createSeed(now) {
-  const at = (minutesAgo) => new Date(now.getTime() - minutesAgo * MINUTE).toISOString();
-  const incidents = [];
-  const events = [];
-  let eventId = 0;
+/**
+ * Replaces all demo data in `db` with the seed data above. Every seeded
+ * account gets `password` (stored only as a bcrypt hash).
+ *
+ * @throws {Error} if `password` is missing or empty. There is deliberately
+ *   no fallback password: the caller must supply one (see SEED_PASSWORD).
+ */
+export async function seedDatabase(db, { password, now = new Date(), bcryptRounds = 10 } = {}) {
+  if (!password || typeof password !== 'string') {
+    throw new Error(
+      'seedDatabase requires a non-empty password (set SEED_PASSWORD; see .env.example).',
+    );
+  }
+  const base = now instanceof Date ? now : new Date(now);
+  // Hash before the transaction: bcrypt is async, and better-sqlite3
+  // transactions are synchronous.
+  const passwordHash = await bcrypt.hash(password, bcryptRounds);
 
-  INCIDENTS.forEach((spec, index) => {
-    const id = index + 1;
-    const service = SERVICES.find((s) => s.slug === spec.service);
-    const responderId = RESPONDER_BY_TEAM[service.teamSlug];
-    const createdAt = at(spec.reportedAgo);
-    const after = (minutes) => at(spec.reportedAgo - minutes);
+  const at = (minutesAgo) => new Date(base.getTime() - minutesAgo * MINUTE).toISOString();
 
-    const incident = {
-      id,
-      serviceSlug: spec.service,
-      severity: spec.severity,
-      title: spec.title,
-      impact: spec.impact,
-      status: 'Triggered',
-      startedAt: at(spec.reportedAgo + spec.startedBefore),
-      createdAt,
-      updatedAt: createdAt,
-      acknowledgedAt: null,
-      mitigatedAt: null,
-      resolvedAt: null,
-      resolutionSummary: null,
-      rootCause: null,
-      reporterId: spec.reporterId,
-    };
-    events.push({
-      id: ++eventId,
-      incidentId: id,
-      actorId: spec.reporterId,
-      type: 'created',
-      fromStatus: null,
-      toStatus: 'Triggered',
-      note: null,
-      createdAt,
+  const seed = db.transaction(() => {
+    db.exec('DELETE FROM incident_events');
+    db.exec('DELETE FROM incidents');
+    db.exec('DELETE FROM users');
+    db.exec('DELETE FROM services');
+    db.exec('DELETE FROM teams');
+    const sequenceTable = db
+      .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'sqlite_sequence'")
+      .get();
+    if (sequenceTable) {
+      db.exec(
+        "DELETE FROM sqlite_sequence WHERE name IN ('incident_events', 'incidents', 'users')",
+      );
+    }
+
+    const insertTeam = db.prepare('INSERT INTO teams (slug, name) VALUES (?, ?)');
+    for (const team of TEAMS) {
+      insertTeam.run(team.slug, team.name);
+    }
+
+    const insertService = db.prepare(
+      'INSERT INTO services (slug, name, team_slug) VALUES (?, ?, ?)',
+    );
+    for (const service of SERVICES) {
+      insertService.run(service.slug, service.name, service.teamSlug);
+    }
+
+    const insertUser = db.prepare(
+      `INSERT INTO users (id, username, display_name, password_hash, role, team_slug)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+    );
+    for (const user of USERS) {
+      insertUser.run(
+        user.id,
+        user.username,
+        user.displayName,
+        passwordHash,
+        user.role,
+        user.teamSlug,
+      );
+    }
+
+    const insertIncident = db.prepare(
+      `INSERT INTO incidents (
+         id, service_slug, severity, title, impact, status, started_at, created_at,
+         updated_at, acknowledged_at, mitigated_at, resolved_at, resolution_summary,
+         root_cause, reporter_id
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    );
+    const insertEvent = db.prepare(
+      `INSERT INTO incident_events (
+         id, incident_id, actor_id, type, from_status, to_status, note, created_at
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    );
+
+    let eventId = 0;
+    INCIDENTS.forEach((spec, index) => {
+      const id = index + 1;
+      const service = SERVICES.find((s) => s.slug === spec.service);
+      const responderId = RESPONDER_BY_TEAM[service.teamSlug];
+      const createdAt = at(spec.reportedAgo);
+      const after = (minutes) => at(spec.reportedAgo - minutes);
+
+      const incident = {
+        id,
+        serviceSlug: spec.service,
+        severity: spec.severity,
+        title: spec.title,
+        impact: spec.impact,
+        status: 'Triggered',
+        startedAt: at(spec.reportedAgo + spec.startedBefore),
+        createdAt,
+        updatedAt: createdAt,
+        acknowledgedAt: null,
+        mitigatedAt: null,
+        resolvedAt: null,
+        resolutionSummary: null,
+        rootCause: null,
+        reporterId: spec.reporterId,
+      };
+      // Events are collected first (so the incident's final status is known),
+      // then inserted after the incident row they reference.
+      const events = [
+        {
+          actorId: spec.reporterId,
+          type: 'created',
+          fromStatus: null,
+          toStatus: 'Triggered',
+          note: null,
+          createdAt,
+        },
+      ];
+
+      const steps = [
+        ['Acknowledged', spec.ack, 'acknowledgedAt'],
+        ['Mitigated', spec.mitigated, 'mitigatedAt'],
+        ['Resolved', spec.resolved, 'resolvedAt'],
+      ];
+      for (const [status, step, timestampKey] of steps) {
+        if (!step) continue;
+        const [minutesAfter, note] = step;
+        const when = after(minutesAfter);
+        events.push({
+          actorId: responderId,
+          type: 'status_change',
+          fromStatus: incident.status,
+          toStatus: status,
+          note,
+          createdAt: when,
+        });
+        incident.status = status;
+        incident[timestampKey] = when;
+        incident.updatedAt = when;
+      }
+      if (incident.status === 'Resolved') {
+        incident.resolutionSummary = spec.resolutionSummary;
+        incident.rootCause = spec.rootCause;
+      }
+
+      insertIncident.run(
+        incident.id,
+        incident.serviceSlug,
+        incident.severity,
+        incident.title,
+        incident.impact,
+        incident.status,
+        incident.startedAt,
+        incident.createdAt,
+        incident.updatedAt,
+        incident.acknowledgedAt,
+        incident.mitigatedAt,
+        incident.resolvedAt,
+        incident.resolutionSummary,
+        incident.rootCause,
+        incident.reporterId,
+      );
+      for (const event of events) {
+        insertEvent.run(
+          ++eventId,
+          id,
+          event.actorId,
+          event.type,
+          event.fromStatus,
+          event.toStatus,
+          event.note,
+          event.createdAt,
+        );
+      }
     });
-
-    const steps = [
-      ['Acknowledged', spec.ack, 'acknowledgedAt'],
-      ['Mitigated', spec.mitigated, 'mitigatedAt'],
-      ['Resolved', spec.resolved, 'resolvedAt'],
-    ];
-    for (const [status, step, timestampKey] of steps) {
-      if (!step) continue;
-      const [minutesAfter, note] = step;
-      const when = after(minutesAfter);
-      events.push({
-        id: ++eventId,
-        incidentId: id,
-        actorId: responderId,
-        type: 'status_change',
-        fromStatus: incident.status,
-        toStatus: status,
-        note,
-        createdAt: when,
-      });
-      incident.status = status;
-      incident[timestampKey] = when;
-      incident.updatedAt = when;
-    }
-    if (incident.status === 'Resolved') {
-      incident.resolutionSummary = spec.resolutionSummary;
-      incident.rootCause = spec.rootCause;
-    }
-    incidents.push(incident);
   });
+  seed();
 
+  const count = (table) => db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get().n;
   return {
-    teams: TEAMS,
-    services: SERVICES,
-    users: USERS,
-    incidents,
-    events,
-    nextIncidentId: incidents.length + 1,
-    nextEventId: eventId + 1,
+    teams: count('teams'),
+    services: count('services'),
+    users: count('users'),
+    incidents: count('incidents'),
+    events: count('incident_events'),
   };
+}
+
+// Run as a CLI (`npm run db:reset`): seed the configured database file.
+const entryPoint = process.argv[1] ? pathToFileURL(resolve(process.argv[1])).href : null;
+if (entryPoint === import.meta.url) {
+  await import('dotenv/config');
+  const dbPath = process.env.DATABASE_PATH || './data/sre-alert-hub.db';
+  const password = process.env.SEED_PASSWORD;
+  if (!password) {
+    console.error(
+      'SEED_PASSWORD is not set. Copy .env.example to .env and set a demo password, then run npm run db:reset again.',
+    );
+    process.exit(1);
+  }
+  const db = openDatabase(dbPath);
+  try {
+    initSchema(db);
+    const counts = await seedDatabase(db, { password });
+    console.log(
+      `Seeded ${dbPath}: ${counts.teams} teams, ${counts.services} services, ` +
+        `${counts.users} users, ${counts.incidents} incidents, ${counts.events} events.`,
+    );
+  } catch (error) {
+    console.error(`Seeding failed: ${error.message}`);
+    process.exitCode = 1;
+  } finally {
+    db.close();
+  }
 }

@@ -1,0 +1,56 @@
+{
+  "generatedBy": "npm run capture:m3 (scripts/capture-m3.js)",
+  "generatedAt": "2026-12-12T13:43:35.609Z",
+  "base": "http://127.0.0.1:50474",
+  "states": {
+    "1280-login-error": [],
+    "1280-j1-filtered": [],
+    "1280-j1-detail": [],
+    "1280-services": [],
+    "1280-j2-errors": [],
+    "1280-j2-sev1-rule": [],
+    "1280-j2-created": [],
+    "1280-services-after-report": [],
+    "1280-after-restart-incident": [],
+    "1280-j3-triggered": [],
+    "1280-j3-resolve-needs-summary": [],
+    "1280-j3-resolved": [],
+    "375-login-error": [],
+    "375-j1-filtered": [],
+    "375-j1-detail": [],
+    "375-services": [],
+    "375-j2-errors": [],
+    "375-j2-sev1-rule": [],
+    "375-j2-created": [],
+    "375-services-after-report": [],
+    "375-j3-triggered": [],
+    "375-j3-resolve-needs-summary": [],
+    "375-j3-resolved": []
+  },
+  "totalViolations": 0,
+  "problems": [],
+  "expectedAuth401s": [
+    "[1280] Failed to load resource: the server responded with a status of 401 (Unauthorized) (http://127.0.0.1:50474/api/auth/me)",
+    "[1280] Failed to load resource: the server responded with a status of 401 (Unauthorized) (http://127.0.0.1:50474/api/auth/me)",
+    "[1280] Failed to load resource: the server responded with a status of 401 (Unauthorized) (http://127.0.0.1:50474/api/auth/login)",
+    "[1280] Failed to load resource: the server responded with a status of 401 (Unauthorized) (http://127.0.0.1:50474/api/auth/me)",
+    "[375] Failed to load resource: the server responded with a status of 401 (Unauthorized) (http://127.0.0.1:50474/api/auth/me)",
+    "[375] Failed to load resource: the server responded with a status of 401 (Unauthorized) (http://127.0.0.1:50474/api/auth/me)",
+    "[375] Failed to load resource: the server responded with a status of 401 (Unauthorized) (http://127.0.0.1:50474/api/auth/login)",
+    "[375] Failed to load resource: the server responded with a status of 401 (Unauthorized) (http://127.0.0.1:50474/api/auth/me)"
+  ],
+  "failures": [],
+  "walkthrough": {
+    "375": {
+      "createdIncidentId": 14,
+      "restartedMidWalkthrough": false,
+      "completed": true
+    },
+    "1280": {
+      "createdIncidentId": 13,
+      "restartedMidWalkthrough": true,
+      "sessionSurvivedRestart": true,
+      "completed": true
+    }
+  }
+}

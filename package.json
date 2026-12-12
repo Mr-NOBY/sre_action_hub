@@ -20,7 +20,8 @@
     "test": "npm run test:unit && npm run test:api",
     "db:reset": "node server/db/seed.js",
     "serve:static": "node scripts/serve-static.js",
-    "capture:m2": "node scripts/capture-m2.js"
+    "capture:m2": "node scripts/capture-m2.js",
+    "capture:m3": "node scripts/capture-m3.js"
   },
   "repository": {
     "type": "git",

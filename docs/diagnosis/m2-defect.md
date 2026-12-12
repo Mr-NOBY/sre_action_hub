@@ -86,17 +86,23 @@ stray text nodes: []
 
 ## 7. Reproducing
 
+**On the current code (M3 onward).** The regression checks now run against the real server:
+
 ```bash
+npm run lint       # the M2-1 ESLint rule
+npm run test:e2e   # J1 and J2 assert 3 groups / 9 options in both service selects
+```
+
+To bring the defect back on purpose, edit `renderServiceFilter` in `public/js/render/incidents.js` and swap `setChildren(select, …)` for the original `select.replaceChildren(…)`, which takes the same arguments. Then `npm run lint` fails with the M2-1 rule, and the J1 test in `tests/e2e/journeys.spec.js` fails at the optgroup count.
+
+**The original M2 scripts.** `scripts/diagnose-m2-select.js` and `scripts/capture-m2.js` drove the M2 client against its in-browser mock backend through a static file server. M3 replaced the mock with the real API, so the scripts were removed from `main`. They still run at the tag that produced this evidence:
+
+```bash
+git checkout m2 && npm ci
 npm run serve:static                      # terminal 1
 node scripts/diagnose-m2-select.js after  # terminal 2: prints the counts above
 npm run capture:m2                        # all journeys + regression checks
 ```
-
-To bring the defect back on purpose, edit `renderServiceFilter` in `public/js/render/incidents.js` and swap `setChildren(select, …)` for the original `select.replaceChildren(…)`, which takes the same arguments. Then:
-
-- `npm run lint` fails with the M2-1 rule.
-- `node scripts/diagnose-m2-select.js before` shows `options: 1` and the stray `[object HTMLOptGroupElement]` text again.
-- `npm run capture:m2` fails at the "9 options" check.
 
 ## 8. Lessons
 
